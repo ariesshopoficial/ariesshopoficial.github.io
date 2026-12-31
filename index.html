@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d15">
+<title>ARIES SHOP</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<div id="px-bg" aria-hidden="true"><i class="l1"></i><i class="l2"></i><i class="l3"></i></div>
+<div id="toast">
+        <span class="check-icon aries-icon-fallback" id="toast-icon" aria-hidden="true">✓</span>
+        <span id="toast-message">Paquete agregado al carrito</span>
+    </div>
+
+    <header>
+        <div class="logo-container">
+            <span class="logo-symbol aries-icon-fallback" aria-label="Símbolo Aries"></span>
+            <div class="logo"><img src="img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt="ARIES SHOP"></div>
+        </div>
+        <div class="header-icons">
+            <button type="button" class="wallet-badge is-loading" id="header-wallet-balance" data-action="wallet" aria-label="Ver mi Wallet" aria-busy="true" title="Mi Wallet"><span class="wb-skel" aria-hidden="true"></span><span class="wb-cur">ARS</span> <b class="wb-num">—</b></button>
+            <button class="icon-btn notification-btn nl-btn" type="button" aria-label="Notificaciones" title="Notificaciones">
+                <span class="nl-ico nl-ico-bell" aria-hidden="true"></span>
+                <i class="aries-notif-dot" id="notif-dot" aria-hidden="true"></i>
+            </button>
+            <button class="icon-btn nl-btn" type="button" aria-label="Carrito" title="Carrito" data-action="cart">
+                <span class="nl-ico nl-ico-cart" aria-hidden="true"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- VISTA: INICIO -->
+    <div id="view-inicio" class="view active">
+        <section class="banner aries-promo-slider" aria-label="Ventajas de ARIES SHOP">
+            <div class="aries-promo-track">
+                <article class="aries-promo-slide">
+                    <span class="aries-promo-kicker"><img src="img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt="ARIES SHOP"></span>
+                    <h2>PRECIOS DE<br>OTRO NIVEL</h2>
+                    <p>¡Ahorra en cada recarga!</p>
+                </article>
+                <article class="aries-promo-slide">
+                    <span class="aries-promo-kicker"><img src="img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt="ARIES SHOP"></span>
+                    <h2>ENTREGAS CON MÁXIMA RAPIDEZ</h2>
+                    <p>Tu recarga, sin esperas innecesarias.</p>
+                </article>
+                <article class="aries-promo-slide">
+                    <span class="aries-promo-kicker"><img src="img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt="ARIES SHOP"></span>
+                    <h2>MILES DE JUGADORES<br>CONFÍAN EN NOSOTROS</h2>
+                    <p>¡Únete a la web más segura!</p>
+                </article>
+            </div>
+            <div class="aries-promo-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        </section>
+        <div class="search-bar">
+            <span class="svg-icon aries-icon-fallback jn-i" aria-hidden="true"></span>
+            <input type="text" id="search-input" placeholder="Buscar un juego...">
+            <span class="game-count" id="game-count" aria-live="polite"><span class="game-count-pad" aria-hidden="true"></span><b>0</b></span>
+        </div>
+        
+        <div class="aries-chips" aria-label="Ventajas"><span class="aries-chip"><i class="ic ic-clock"></i>Entregas Rápidas</span><span class="aries-chip"><i class="ic ic-lock"></i>Pago seguro</span><span class="aries-chip"><i class="ic ic-headset"></i>Soporte</span></div>
+        <!-- Categorías disponibles: filtros, no tarjetas de producto. -->
+        <div id="aries-category-filters" class="aries-category-filters" role="group" aria-label="Filtrar juegos por categoría" hidden></div>
+        <h3 class="mb-2">Juegos Populares</h3>
+        
+        <!-- Los juegos se cargan solos desde el panel de administración -->
+        <div class="game-grid" id="game-grid"></div>
+    </div>
+
+    <!-- VISTA: DETALLE JUEGO -->
+    <div id="view-juego-detalle" class="view">
+        <button data-action="home" class="aries-inline-style-3">← Volver al inicio</button>
+        
+        <div class="gx-hero">
+            <img id="game-hero-image" alt="" hidden>
+            <h2 id="game-title-display">Recarga de Juego</h2>
+            <div class="aries-chips" aria-label="Ventajas"><span class="aries-chip"><i class="ic ic-clock"></i>Entregas Rápidas</span><span class="aries-chip"><i class="ic ic-lock"></i>Pago seguro</span><span class="aries-chip"><i class="ic ic-headset"></i>Soporte</span></div>
+        </div>
+
+        <p class="info-note aries-step-instructions">Completa los datos de tu cuenta cuando el juego los solicite y después elige un paquete.</p>
+        <h3 class="gx-step gx-step-plain" id="aries-data-heading" hidden>Tus datos</h3>
+        <div class="card gx-panel glow-panel" id="aries-legacy-id-panel" hidden>
+            <div class="region-row" id="region-row">
+                <div class="region-lbl"><span class="ic ic-globe" aria-hidden="true"></span>REGION</div>
+                <button type="button" class="region-btn on" data-r="LATAM & USA"><span class="ic ic-globe" aria-hidden="true"></span>LATAM &amp; USA</button>
+                <button type="button" class="region-btn" data-r="INDONESIA"><span class="ic ic-pin" aria-hidden="true"></span>INDONESIA</button>
+            </div>
+            <div class="input-group">
+                <label>ID DE CUENTA</label>
+                <div class="id-row">
+                    <input type="text" class="input-field" id="player-id-input" placeholder="Introduce tu ID" autocomplete="off" inputmode="numeric">
+                    <button type="button" class="paste-btn"><span class="ic ic-paste" aria-hidden="true"></span>Pegar</button>
+                </div>
+                <p class="aries-id-help">Introduce tu ID, selecciona tu REGION y toca un paquete. Se añadirá al carrito automáticamente; la cuenta será comprobada con el proveedor antes de pagar.</p>
+                <div class="id-saved" id="id-saved" hidden></div>
+            </div>
+            
+            
+            <div class="aries-verified-account" id="aries-verified-account" role="status" aria-live="polite" hidden></div>
+            
+        </div>
+
+        <div class="card gx-panel" id="package-options" hidden></div>
+
+        <h3 class="gx-step"><b><span class="ic ic-box" aria-hidden="true"></span></b> Elige tu paquete</h3>
+        <div class="pkg-tabs" id="pkg-tabs">
+            <button type="button" class="pkg-tab on" id="pkg-tab-main" data-t="main">DIAMANTES</button>
+            <button type="button" class="pkg-tab" id="pkg-tab-extra" data-t="extra">OFERTAS EXTRA</button>
+        </div>
+        <div class="package-grid" id="package-grid"></div>
+    </div>
+
+    <!-- VISTA: CARRITO -->
+    <div id="view-cart" class="view">
+        <h2 class="gx-title">Mi Carrito</h2>
+        <div id="cart-items"></div>
+        
+        <div id="cart-summary" class="aries-inline-style-6 gx-panel gx-summary">
+            <div class="total-row">
+                <span>Total a pagar:</span>
+                <span id="cart-total-display" class="aries-inline-style-7">—</span>
+            </div>
+            <div class="payment-data-row" id="cart-wallet-row" hidden><div class="payment-data-text"><span class="payment-data-label">Tu saldo disponible</span><span class="payment-data-value" id="cart-wallet-balance">—</span></div><button class="btn-copy" data-aries-credit-topup data-aries-credit-label hidden>Añadir ARS</button></div>
+            <div id="checkout-payment-options" class="aries-payment-options" hidden></div>
+            <div id="pay-requirements" class="aries-checkout-alert" role="status" aria-live="polite" hidden></div>
+            <p class="aries-checkout-alert" id="pay-message" role="alert" hidden></p>
+            <button id="pay-button" class="btn-primary" type="button">Pagar con ARS</button>
+            <button type="button" class="secondary-action mt-2" id="pay-help" data-aries-credit-topup hidden>Añadir ARS</button>
+        </div>
+    </div>
+
+    <!-- VISTA: ESTADO DE LA RECARGA -->
+    <div id="view-recarga" class="view">
+        <div class="process-container" id="recharge-process">
+            <img class="loading-logo" src="img/f8ab831c0cdd1608e2aba38eb5b7642eeed649edb85121f1cf292ddc6df5bd6d.png" alt="">
+            <h2 class="process-title" id="aries-recharge-title">RECARGA EN PROCESO</h2>
+            <p class="process-subtitle" id="aries-recharge-subtitle">Tu pago con ARS fue recibido. Estamos haciendo tu recarga.</p>
+            <div class="rp-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rp-wrap">
+                <div class="rp-bar"><span id="rp-fill"></span></div>
+                <div class="rp-pct" id="rp-pct">0%</div>
+            </div>
+            <button type="button" class="secondary-action mt-2" data-action="orders">Ver mis órdenes</button>
+        </div>
+        <div class="success-container" id="recharge-done" hidden>
+            <button type="button" class="lu-mute" id="lu-mute" aria-label="Sonido"></button>
+            <div class="lu-rays" aria-hidden="true"></div>
+            <img class="lu-logo" src="img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt="ARIES SHOP">
+            <div class="lu-badge" aria-hidden="true"><small>NIVEL</small><b id="lu-level">2</b></div>
+            <div class="lu-up" aria-hidden="true">LEVEL UP!</div>
+            <div class="lu-xp" aria-hidden="true"><span id="lu-xp"></span></div>
+            <h2 class="success-title">RECARGA COMPLETADA</h2>
+            <p class="process-subtitle">Ya realizamos tu recarga. ¡Gracias por tu compra!</p>
+            <button type="button" class="btn-primary mt-2" data-action="home">Volver al inicio</button>
+        </div>
+        <div id="fireworks-layer" aria-hidden="true"></div>
+    </div>
+
+    <!-- VISTA: ÓRDENES -->
+    <div id="view-ordenes" class="view">
+        <div class="ax-orders-top">
+            <h2>Mis órdenes</h2>
+            <div class="ax-switch">
+                <button type="button" id="tab-compras" class="active">Compras</button>
+                <button type="button" id="tab-depositos">Depósitos</button>
+            </div>
+        </div>
+        <div class="card gx-panel ax-summary">
+            <div class="ax-stats">
+                <div><i class="ax-ico ax-ico-done" aria-hidden="true"></i><strong id="orders-done">0</strong><span>Realizadas</span></div>
+                <div><i class="ax-ico ax-ico-pending" aria-hidden="true"></i><strong id="orders-pending">0</strong><span>En curso</span></div>
+                <div><i class="ax-ico ax-ico-month" aria-hidden="true"></i><strong id="orders-month">0</strong><span>Este mes</span></div>
+            </div>
+        </div>
+        <div id="orders-list"></div>
+    </div>
+
+    <!-- VISTA: WALLET -->
+    <div id="view-wallet" class="view"><h2 class="gx-title">Mi Wallet</h2>
+      <div class="wallet-protect"><span class="wp-ico" aria-hidden="true"></span><p>Tu crédito está protegido y disponible cuando lo necesites</p></div>
+      <div class="balance-card">
+        <p class="wallet-balance-label">CRÉDITO DISPONIBLE</p>
+        <div class="ax-balance">
+          <div class="ax-amount"><span class="wallet-balance-value" id="wallet-balance-display">0,00</span> <small id="wallet-currency"></small><button type="button" class="wallet-eye" id="wallet-eye" aria-label="Ocultar saldo" title="Ocultar saldo">◉</button></div>
+          <div class="ax-coin" aria-hidden="true"><span class="logo-symbol aries-icon-fallback"></span></div>
+        </div>
+        <div class="wallet-main-actions"><button class="btn-primary" data-aries-credit-topup data-aries-credit-label hidden>Añadir ARS</button><button class="secondary-action" data-action="home">Usar en recargas</button></div>
+        <div class="ax-stats" id="wallet-month-stats"></div>
+      </div>
+      <div class="card gx-panel wallet-chart-card"><h3 class="mb-2">Entradas y salidas de tu Wallet</h3><p class="info-note">Total acumulado mes a mes durante los últimos 6 meses. Si la línea verde sube, recibiste crédito; si la roja sube, usaste crédito.</p><div id="wallet-activity-chart" class="wallet-activity-chart" aria-label="Gráfico de entradas y salidas acumuladas por mes"></div><div class="wallet-chart-legend" id="wallet-chart-legend"><span class="legend-in"><i></i><b>Entradas</b> · crédito recibido</span><span class="legend-out"><i></i><b>Salidas</b> · crédito usado</span></div></div>
+      <div class="card gx-panel" id="wallet-history-card"><h3 class="mb-2">Movimientos</h3><div id="wallet-history-list"></div></div>
+    </div>
+
+    <!-- VISTA: PERFIL -->
+    <div id="view-perfil" class="view">
+        <h2 class="gx-title">Mi Perfil</h2>
+        <div class="card gx-panel ax-profile ax-hero">
+            <button type="button" class="aries-banner" id="profile-banner" aria-label="Cambiar banner"><span>Cambiar banner</span></button>
+            <input type="file" id="banner-input" accept="image/*" hidden>
+            <div class="profile-header">
+                <button type="button" class="profile-avatar" id="profile-avatar" aria-label="Añadir o cambiar la foto de perfil" title="Cambiar foto">
+                    <span class="profile-avatar-initial" id="profile-initial" aria-hidden="true">?</span>
+                    <img class="profile-avatar-photo" id="profile-photo" alt="Foto de perfil" hidden>
+                    <span class="profile-avatar-cam" aria-hidden="true"></span>
+                </button>
+                <input type="file" id="avatar-input" accept="image/*" hidden>
+                <div class="ax-who">
+                    <h3 id="profile-username">Invitado</h3>
+                    <p class="ax-email" id="profile-email" hidden></p>
+                    <div class="ax-tags">
+                        <span class="ax-tag ax-tag-client" id="profile-role">Cliente</span>
+                        <span class="ax-tag ax-tag-ok" id="profile-status">Sin sesión</span>
+                        <span class="ax-tag ax-tag-date" id="profile-registration-wrap" hidden>Desde <b id="profile-registration-date">—</b></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="ax-grid4">
+            <div><strong id="profile-credits">—</strong><span>Créditos</span></div>
+            <div><strong id="profile-total">0</strong><span>Pedidos totales</span></div>
+            <div><strong id="profile-recharges">0</strong><span>Completados</span></div>
+            <div><strong id="profile-pending">0</strong><span>En proceso</span></div>
+        </div>
+
+        <ul class="menu-list mb-2">
+<li class="menu-item">
+                <div class="aries-inline-style-25">
+                    <span class="ic ic-cap menu-ic" aria-hidden="true"></span> Ver guías
+                </div>
+                <span class="gx-chevron" aria-hidden="true"></span>
+            </li>
+            <li class="menu-item">
+                <div class="aries-inline-style-25"><span class="ic ic-app menu-ic" aria-hidden="true"></span> APP</div><span class="gx-chevron" aria-hidden="true"></span>
+            </li>
+            <li class="menu-item">
+                <div class="aries-inline-style-25">
+                    <span class="ic ic-headset menu-ic" aria-hidden="true"></span> Soporte
+                </div>
+                <span class="gx-chevron" aria-hidden="true"></span>
+            </li>
+            <li class="menu-item">
+                <div class="aries-inline-style-25"><span class="ic ic-scale menu-ic" aria-hidden="true"></span> Legal</div><span class="gx-chevron" aria-hidden="true"></span>
+            </li>
+            <li class="menu-item">
+                <div class="aries-inline-style-25"><span class="ic ic-shieldcheck menu-ic" aria-hidden="true"></span> Conexión segura</div><span class="gx-chevron" aria-hidden="true"></span>
+            </li>
+            <li class="menu-item">
+                <div class="aries-inline-style-25"><span class="ic ic-palette menu-ic" aria-hidden="true"></span> Apariencia</div><span class="gx-chevron" aria-hidden="true"></span>
+            </li>
+        </ul>
+        <button class="btn-primary" id="login-button" data-action="login">Iniciar sesión o registrarse</button>
+        <button class="btn-primary aries-inline-style-27 gx-logout" id="logout-button" hidden data-action="logout">Cerrar sesión</button>
+    </div>
+
+    <!-- VISTA: APARIENCIA (mismo formato que Soporte) -->
+    <div id="view-apariencia" class="view">
+        <button data-action="profile" class="aries-inline-style-3">← Volver</button>
+        <h2 class="gx-title"><span class="ic ic-palette" aria-hidden="true"></span>Apariencia</h2>
+        <div class="card gx-panel sp-card">
+            <button type="button" class="sp-btn" data-target="theme-settings"><span class="ic ic-palette" aria-hidden="true"></span>Modo claro / oscuro</button>
+            <div class="appearance-submenu-content" id="theme-settings" hidden><div class="appearance-options"><button type="button" id="theme-dark" class="secondary-action">Modo oscuro</button><button type="button" id="theme-light" class="secondary-action">Modo claro</button></div></div>
+            <button type="button" class="sp-btn" data-target="font-settings"><span class="ic ic-type" aria-hidden="true"></span>Tamaño de letra</button>
+            <div class="appearance-submenu-content" id="font-settings" hidden><label for="font-size-select">Tamaño del texto</label><select id="font-size-select" class="appearance-select"><option value="normal">Normal</option><option value="large">Grande</option><option value="xlarge">Muy grande</option></select></div>
+            <button type="button" class="sp-btn" data-target="language-settings"><span class="ic ic-globe" aria-hidden="true"></span>Idioma</button>
+            <div class="appearance-submenu-content" id="language-settings" hidden><label for="language-select">Seleccionar idioma</label><select id="language-select" class="appearance-select"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option></select><p class="info-note">El idioma seleccionado se aplica a los textos disponibles de la interfaz.</p></div>
+        </div>
+    </div>
+
+    <!-- VISTA: LEGAL -->
+    <div id="view-legal" class="view">
+        <button data-action="profile" class="aries-inline-style-3">← Volver</button>
+        <h2 class="gx-title"><span class="ic ic-scale" aria-hidden="true"></span>Legal</h2>
+        <div class="card gx-panel sp-card">
+            <button type="button" class="sp-btn" data-target="legal-terms"><span class="ic ic-doc" aria-hidden="true"></span>Términos y condiciones</button>
+            <div class="appearance-submenu-content legal-text" id="legal-terms" hidden><p><b>1. Servicio.</b> ARIES SHOP ofrece recargas para videojuegos. Para comprar se utiliza saldo ARS, que se adquiere con el administrador y se acredita en tu Wallet una vez confirmado el pago.</p><p><b>2. Tu ID de jugador.</b> La recarga se realiza al ID que escribes. Revísalo antes de pagar: no podemos recuperar recargas enviadas a un ID incorrecto.</p><p><b>3. Pagos.</b> El saldo ARS es el único medio de pago dentro de la tienda. Una vez completada una recarga no se puede revertir.</p><p><b>4. Tiempos.</b> Las recargas se procesan lo antes posible, pero el tiempo puede variar según el juego y la demanda.</p><p><b>5. Uso adecuado.</b> Está prohibido usar la tienda para fraude, reventa no autorizada o cualquier actividad ilegal. Podemos suspender cuentas que incumplan estas reglas.</p><p><b>6. Cambios.</b> Podemos actualizar precios, paquetes y estas condiciones. Usar la tienda implica aceptar la versión vigente.</p></div>
+            <button type="button" class="sp-btn" data-target="legal-privacy"><span class="ic ic-lock" aria-hidden="true"></span>Política de privacidad</button>
+            <div class="appearance-submenu-content legal-text" id="legal-privacy" hidden><p>Guardamos solo lo necesario para atenderte: tu cuenta, tus órdenes, tu saldo y los IDs que usas para recargar. No pedimos contraseñas de tus juegos y no compartimos tus datos con terceros salvo lo imprescindible para completar tu recarga. Puedes pedir al soporte que revise o elimine tus datos.</p></div>
+            <button type="button" class="sp-btn" data-target="legal-refunds"><span class="ic ic-scale" aria-hidden="true"></span>Reembolsos y reclamos</button>
+            <div class="appearance-submenu-content legal-text" id="legal-refunds" hidden><p>Si tu recarga no llegó o hubo un error nuestro, escribe a soporte con el código de tu orden (lo ves en Órdenes). Revisaremos el caso y, si corresponde, repondremos la recarga o tu saldo. No hay reembolso por recargas completadas a un ID escrito de forma incorrecta.</p></div>
+            <button type="button" class="sp-btn" data-target="legal-use"><span class="ic ic-shieldcheck" aria-hidden="true"></span>Aviso de uso</button>
+            <div class="appearance-submenu-content legal-text" id="legal-use" hidden><p>ARIES SHOP es una tienda independiente y no está afiliada a los desarrolladores de los juegos. Los nombres y marcas pertenecen a sus respectivos dueños.</p></div>
+        </div>
+    </div>
+
+    <!-- VISTA: CONEXIÓN SEGURA -->
+    <div id="view-seguro" class="view">
+        <button data-action="profile" class="aries-inline-style-3">← Volver</button>
+        <h2 class="gx-title"><span class="ic ic-shieldcheck" aria-hidden="true"></span>Conexión segura</h2>
+        <div class="card gx-panel secure-card">
+            <div class="secure-status" id="secure-status"><span class="ic ic-shieldcheck" aria-hidden="true"></span><div><strong id="secure-title">Conexión protegida</strong><small id="secure-sub">Tus datos viajan cifrados</small></div></div>
+            <ul class="secure-list">
+                <li><span class="ic ic-lock" aria-hidden="true"></span>Tu conexión con la tienda va cifrada (HTTPS).</li>
+                <li><span class="ic ic-shieldcheck" aria-hidden="true"></span>Nunca te pedimos la contraseña de tu juego.</li>
+                <li><span class="ic ic-scale" aria-hidden="true"></span>Cada pago de saldo lo confirma el administrador.</li>
+                <li><span class="ic ic-headset" aria-hidden="true"></span>Soporte directo por WhatsApp y Telegram.</li>
+            </ul>
+            <p class="secure-thanks">Miles de jugadores confían en nosotros. Tu seguridad es lo primero.</p>
+        </div>
+    </div>
+
+    <!-- VISTA: SOPORTE -->
+    <div id="view-soporte" class="view">
+        <button data-action="profile" class="aries-inline-style-3">← Volver</button>
+        <h2 class="gx-title"><span class="ic ic-headset" aria-hidden="true"></span>Soporte</h2>
+        <div class="card gx-panel sp-card">
+            <button type="button" class="sp-btn"><span class="ic ic-whatsapp" aria-hidden="true"></span>WhatsApp</button>
+            <button type="button" class="sp-btn"><span class="ic ic-telegram" aria-hidden="true"></span>Telegram</button>
+            <button type="button" class="sp-btn"><span class="ic ic-robot" aria-hidden="true"></span><span id="bot-toggle-label">Ocultar a ARIES</span></button>
+            <label class="sp-btn bot-lang-row"><span class="ic ic-globe" aria-hidden="true"></span>Idioma del asistente<select id="bot-lang" class="appearance-select"><option value="es">Español</option><option value="en">English</option></select></label>
+            <button type="button" class="sp-btn">Reportar un error</button>
+            <button type="button" class="sp-btn">Sugerir un juego</button>
+        </div>
+        <p class="sp-note">Si el CEO no responde por WhatsApp, escríbele por Telegram.</p>
+    </div>
+
+    <!-- VISTA: NOTIFICACIONES (avisos de la tienda para todos los clientes) -->
+    <div id="view-notificaciones" class="view">
+        <div class="nv-top">
+            <button type="button" class="nv-back" aria-label="Volver al inicio" data-action="home">
+                <span class="nv-back-ico" aria-hidden="true"></span>
+            </button>
+            <div class="nv-titles">
+                <h2>Notificaciones</h2>
+                <p>Novedades, ofertas y avisos</p>
+            </div>
+            <span class="nv-count" id="notif-count" aria-live="polite"></span>
+        </div>
+        <div id="notif-list" class="notif-list"></div>
+    </div>
+
+    <!-- VISTA: APP (descarga de la APK) -->
+    <div id="view-app" class="view">
+        <button data-action="profile" class="aries-inline-style-3">← Volver</button>
+        <h2 class="gx-title">APP</h2>
+        <div class="card gx-panel ax-app">
+            <span class="ic ic-app ax-app-ico" aria-hidden="true"></span>
+            <h3>ARIES SHOP para Android</h3>
+            <p class="info-note">Descarga la APK e instálala en tu teléfono. Si Android lo pide, permite la instalación desde esta fuente.</p>
+            <a class="btn-primary ax-app-btn" id="apk-download" href="#" download>Descargar APK</a>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA (todas las vistas) -->
+    <footer class="aries-footer"><p>© 2026 ARIES SHOP · Todos los derechos reservados</p></footer>
+
+    <!-- Diálogo de recarga pendiente de integración segura. -->
+    <dialog id="aries-credit-topup-dialog" class="aries-auth-dialog">
+      <div class="aries-dialog-head"><h3>Recargar créditos</h3><button type="button" aria-label="Cerrar">✕</button></div>
+      <p id="aries-credit-topup-description" class="info-note"></p>
+      <label class="aries-field-label" for="aries-credit-qty">Paquetes</label>
+      <input id="aries-credit-qty" type="number" class="input-field" min="1" max="99" value="1" step="1" inputmode="numeric">
+      <p id="aries-credit-topup-error" class="aries-checkout-alert" hidden></p>
+      <button type="button" id="aries-credit-topup-confirm" class="btn-primary">Continuar con el pago</button>
+    </dialog>
+    <!-- Diálogo de detalle de orden. -->
+    <dialog id="aries-order-dialog" class="aries-auth-dialog">
+      <div class="aries-dialog-head"><h3>Detalle de la orden</h3><button type="button" aria-label="Cerrar">✕</button></div>
+      <div id="aries-order-detail"></div>
+    </dialog>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+    <nav class="bottom-nav has-active">
+        <a class="nav-item active" data-action="home">
+            <span class="nav-icon aries-nav-home" aria-hidden="true"><i class="aries-home-door"></i></span>
+            <span class="nav-label">Inicio</span>
+        </a>
+        <a class="nav-item" data-action="orders">
+            <span class="nav-icon aries-nav-orders" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="nav-label">Órdenes</span>
+        </a>
+        <a class="nav-item" data-action="wallet">
+            <span class="nav-icon aries-nav-wallet" aria-hidden="true"><i></i></span>
+            <span class="nav-label">Wallet</span>
+        </a>
+        <a class="nav-item" data-action="profile">
+            <span class="nav-icon aries-icon-fallback jn-i" aria-hidden="true"></span>
+            <span class="nav-label">Perfil</span>
+        </a>
+        <span class="nav-pill" aria-hidden="true"></span>
+        <span class="nav-beam" aria-hidden="true"></span>
+    </nav>
+
+    <!-- ARIES: asistente interactivo -->
+    <div id="bot" class="bot" hidden>
+        <div id="bot-menu" class="bot-menu" hidden>
+            <h4>¿Te ayudo? </h4>
+            <button type="button"><span class="bot-ico bot-ico-cap" aria-hidden="true"></span>Enséñame esta pantalla</button>
+            <button type="button"><span class="bot-ico bot-ico-steps" aria-hidden="true"></span>Recarga conmigo paso a paso</button>
+            <button type="button"><span class="bot-ico bot-ico-chat" aria-hidden="true"></span>Hablar con ARIES</button>
+            <button type="button" class="muted"><span class="bot-ico bot-ico-eye" aria-hidden="true"></span>Ocultar a ARIES</button>
+        </div>
+        <span class="bot-base" aria-hidden="true"></span>
+        <button type="button" id="bot-fab" class="bot-fab" aria-label="Abrir el asistente ARIES" aria-expanded="false">
+            <span class="bot-ring" aria-hidden="true"></span><span class="bot-slot" data-size="30"></span>
+        </button>
+    </div>
+    <div id="bot-chat" hidden role="dialog" aria-modal="true" aria-label="Chat con ARIES">
+        <div class="bot-back"></div>
+        <section class="bot-sheet">
+            <header class="bot-head-bar">
+                <span class="bot-slot" data-size="56"></span>
+                <div class="bot-title"><b>ARIES</b><span>Asistente · en línea</span></div>
+                <button type="button" class="bot-x" aria-label="Cerrar el chat"></button>
+            </header>
+            <div id="bot-log" class="bot-log" aria-live="polite"></div>
+            <div class="bot-form">
+                <input id="bot-input" type="text" maxlength="200" placeholder="Escribe tu duda…" aria-label="Escribe tu mensaje">
+                <button type="button" class="bot-send" aria-label="Enviar"></button>
+            </div>
+        </section>
+    </div>
+
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
