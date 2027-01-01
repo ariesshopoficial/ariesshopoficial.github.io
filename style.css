@@ -4245,3 +4245,26 @@ header {
 /* El acceso de cuenta no se muestra como botón adicional al estar autenticado */
 #login-button[hidden]{display:none!important}
 #logout-button[hidden]{display:none!important}
+
+
+/* ARIES SHOP — reparación de visibilidad del login modal en móviles */
+dialog.aries-auth-dialog[open] {
+  display: block !important;
+  position: fixed !important;
+  z-index: 2147483000 !important;
+  inset: 0 !important;
+  margin: auto !important;
+  color: #f5f8ff !important;
+  background: linear-gradient(155deg,#121e30 0%,#0a111d 58%,#080e18 100%) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+dialog.aries-auth-dialog[open] > .aries-auth-card {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+dialog.aries-auth-dialog[open]::backdrop {
+  background: rgba(2,6,17,.82) !important;
+}
