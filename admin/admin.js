@@ -56,7 +56,7 @@ function renderAll(){
  const sales=completed.reduce((sum,o)=>sum+Number(o.total||0),0);
  $('m-sales').textContent=money(sales,'ARS');$('m-pending').textContent=cache.orders.filter(o=>['pending','processing'].includes(o.status)).length;
  $('m-deposits').textContent=cache.deposits.filter(d=>d.status==='pending').length;$('m-customers').textContent=cache.profiles.filter(p=>p.role!=='admin').length;
- renderChart(completed);renderRecent();renderDashboardOrders();renderCatalog();renderOrders();renderDeposits();renderPayments();renderCustomers();renderWallets();renderMethods();renderNotifications();renderSettings();renderAudit();
+ renderChart(completed);$('stats-sales').textContent=money(sales,'ARS');$('stats-orders').textContent=cache.orders.length;$('stats-customers').textContent=cache.profiles.filter(p=>p.role!=='admin').length;$('stats-deposits').textContent=cache.deposits.filter(d=>d.status==='pending').length;$('stats-chart').innerHTML=$('sales-chart').innerHTML;renderRecent();renderDashboardOrders();renderCatalog();renderOrders();renderDeposits();renderPayments();renderCustomers();renderWallets();renderMethods();renderNotifications();renderSettings();renderAudit();
 }
 function renderChart(rows){
  const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('es-AR',{month:'short'}),total:0});}
@@ -119,9 +119,9 @@ function renderAudit(){
 }
 function navigate(name){
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='section-'+name));
- document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.section===name));
- const labels={dashboard:'Dashboard',catalog:'Juegos y paquetes',orders:'Pedidos',deposits:'Depósitos',customers:'Clientes',wallets:'Billeteras',payments:'Pagos',methods:'Métodos de pago',notifications:'Notificaciones',settings:'Configuración',audit:'Actividad'};
- $('page-title').textContent=labels[name]||'Administración';
+ document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.section===name&&(!x.dataset.titleOverride||x.dataset.titleOverride===labels[name])));
+ const labels={dashboard:'Dashboard',catalog:'Juegos y productos',orders:'Pedidos',recharges:'Recargas',deposits:'Depósitos',customers:'Clientes',wallets:'Billeteras',payments:'Pagos',methods:'Métodos de pago',notifications:'Notificaciones',statistics:'Estadísticas',settings:'Configuración',audit:'Actividad',security:'Seguridad'};
+ $('page-title').textContent=window.__ariesNavTitle||labels[name]||'Administración';window.__ariesNavTitle=null;closeMenu();
 }
 async function save(tableName,payload,id,action){
  const q=id?supabase.from(tableName).update(payload).eq('id',id):supabase.from(tableName).insert(payload);
@@ -135,7 +135,12 @@ $('login-form').addEventListener('submit',async e=>{
 });
 $('logout').onclick=async()=>{sessionStorage.removeItem(ADMIN_GATE);await supabase.auth.signOut();adminUser=null;showApp(false);loginStatus('Sesión cerrada.');};
 $('refresh-all').onclick=refreshAll;
-$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-section]');if(b)navigate(b.dataset.section);});
+function openMenu(){const side=document.querySelector('.side');side.classList.add('open');$('nav-backdrop').classList.add('show');$('menu-toggle').setAttribute('aria-expanded','true');}
+function closeMenu(){const side=document.querySelector('.side');if(!side)return;side.classList.remove('open');$('nav-backdrop').classList.remove('show');$('menu-toggle')?.setAttribute('aria-expanded','false');}
+$('menu-toggle').addEventListener('click',()=>document.querySelector('.side').classList.contains('open')?closeMenu():openMenu());
+$('nav-backdrop').addEventListener('click',closeMenu);
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-section]');if(b){window.__ariesNavTitle=b.dataset.titleOverride||null;navigate(b.dataset.section);}});
+$('security-logout').addEventListener('click',()=>$('logout').click());
 document.addEventListener('click',async e=>{
  const go=e.target.closest('[data-go]');if(go){navigate(go.dataset.go);return;}
  const c=e.target.closest('[data-edit-category]');if(c){const x=cache.categories.find(v=>v.id===c.dataset.editCategory);$('category-id').value=x.id;$('category-name').value=x.name;$('category-slug').value=x.slug;$('category-description').value=x.description||'';$('category-form-title').textContent='Editar categoría';navigate('catalog');return;}
@@ -161,5 +166,5 @@ $('package-cancel').onclick=()=>{$('package-form').reset();$('package-id').value
 $('method-cancel').onclick=()=>{$('method-form').reset();$('method-id').value='';};
 for(const id of ['orders-search','orders-filter','deposits-search','deposits-filter','payments-search','payments-filter','customers-search','wallets-search','games-search','packages-search'])$(id).addEventListener('input',()=>{if(id.startsWith('orders'))renderOrders();else if(id.startsWith('deposits'))renderDeposits();else if(id.startsWith('payments'))renderPayments();else if(id.startsWith('customers'))renderCustomers();else if(id.startsWith('wallets'))renderWallets();else renderCatalog();});
 $('orders-filter').addEventListener('change',renderOrders);$('deposits-filter').addEventListener('change',renderDeposits);$('payments-filter').addEventListener('change',renderPayments);
-supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){adminUser=null;showApp(false);}});
+supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){sessionStorage.removeItem(ADMIN_GATE);adminUser=null;showApp(false);closeMenu();}});
 await guard();
