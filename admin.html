@@ -1,42 +1,81 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d15"><title>Acceso de administración · ARIES SHOP</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d15">
+<title>Administración · ARIES SHOP</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif;background:#050a14;color:#f4f8ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0,rgba(22,135,255,.22),transparent 48%),#050a14}
-.wrap{width:min(100%,460px)}.brand{text-align:center;margin-bottom:22px}.brand img{width:190px;max-width:65%;height:auto;object-fit:contain;filter:drop-shadow(0 0 18px #1687ff55)}
-.card{padding:26px;border:1px solid #25466e;border-radius:22px;background:linear-gradient(150deg,#111d30,#080f1b);box-shadow:0 20px 60px #0008,0 0 28px #087bff18}
-h1{font-size:23px;margin:0 0 8px;text-align:center}p.sub{margin:0 0 22px;text-align:center;color:#9eb0c9;font-size:13px;line-height:1.5}
-label{display:grid;gap:7px;margin:14px 0;color:#dce8fa;font-size:13px;font-weight:700}
-input{height:48px;width:100%;border:1px solid #30445f;border-radius:11px;padding:0 13px;background:#070e19;color:#fff;font:inherit;outline:none}
-input:focus{border-color:#1687ff;box-shadow:0 0 0 3px #1687ff22}
-button{width:100%;min-height:47px;margin-top:14px;border:1px solid #62b5ff66;border-radius:11px;background:linear-gradient(110deg,#1687ff,#1760e9);color:white;font-weight:800;font-size:14px;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}.status{min-height:20px;margin:14px 0 0;text-align:center;color:#a9bdd9;font-size:13px;line-height:1.45}
-.back{display:block;margin-top:18px;text-align:center;color:#8dbdff;text-decoration:none;font-size:13px}
-#admin-panel{margin-top:22px}#admin-panel[hidden],#admin-login-card[hidden]{display:none!important}
-.admin-grid{display:grid;gap:14px}.admin-card{padding:16px;margin:14px 0;border:1px solid #263c58;border-radius:15px;background:#0a1423}
-.admin-card h2{font-size:17px;margin:0 0 12px}.admin-card label{margin:10px 0}.admin-card input,.admin-card select,.admin-card textarea{min-height:42px;width:100%;padding:9px;border:1px solid #30445f;border-radius:9px;background:#070e19;color:#fff}
-.admin-card textarea{min-height:80px}.admin-card button{margin-top:8px}.admin-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #26364c}.admin-row button{width:auto;min-height:35px;margin:0;padding:0 12px}
-@media(min-width:720px){#admin-panel .admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style></head>
-<body><main class="wrap">
-<div class="brand"><img src="./img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt="ARIES SHOP"></div>
-<section class="card" id="admin-login-card">
-<h1>Acceso de administrador</h1><p class="sub">Inicia sesión con la cuenta autorizada para administrar ARIES SHOP.</p>
-<form id="admin-login-form">
-<label for="admin-email">Correo electrónico</label><input id="admin-email" type="email" autocomplete="username" placeholder="admin@ejemplo.com" required>
-<label for="admin-password">Contraseña</label><input id="admin-password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
-<button class="admin-btn" id="admin-login" type="submit">Iniciar sesión</button>
-</form><p class="status" id="admin-status" role="status" aria-live="polite">Acceso exclusivo para administradores.</p>
-<a class="back" href="../">Volver a la tienda</a>
+:root{color-scheme:dark;--bg:#070b13;--panel:#101927;--panel2:#0b1320;--line:#22334a;--muted:#91a2ba;--blue:#1687ff;--text:#f4f7fc;--green:#32d49a;--amber:#f5b84b;--red:#ff667b;font-family:Inter,system-ui,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 60% -15%,#12345a 0,transparent 42%),var(--bg);color:var(--text);min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden,[hidden]{display:none!important}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:22px}.login{width:min(100%,430px);background:linear-gradient(150deg,#142238,#0b1320);border:1px solid #2b4a70;border-radius:22px;padding:26px;box-shadow:0 24px 80px #0009}.brand{text-align:center;margin-bottom:20px}.brand img{width:180px;max-width:70%;height:auto;object-fit:contain;filter:drop-shadow(0 0 16px #1687ff55)}h1{font-size:23px;margin:0 0 8px;text-align:center}.sub{color:var(--muted);font-size:13px;text-align:center;line-height:1.5;margin:0 0 22px}.field{display:grid;gap:7px;margin:13px 0;color:#dce7f7;font-size:13px;font-weight:650}.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;border:1px solid #30435d;border-radius:10px;background:#070e19;color:#fff;padding:12px;min-height:43px;outline:none}.field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus{border-color:var(--blue)}.btn{border:1px solid #4d9de8;border-radius:10px;padding:10px 14px;background:linear-gradient(110deg,#1687ff,#175fda);color:#fff;font-weight:750}.btn.secondary{background:#15263c;border-color:#304967}.btn.ghost{background:transparent;border-color:var(--line);color:#cbd8ea}.btn.danger{background:#391b27;border-color:#713344;color:#ffb7c1}.btn:disabled{opacity:.55;cursor:not-allowed}.status{font-size:13px;color:#a9bdd9;min-height:20px;line-height:1.5;margin:14px 0 0}.login .back{display:block;text-align:center;color:#8dbdff;text-decoration:none;margin-top:18px;font-size:13px}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}.side{position:sticky;top:0;height:100vh;padding:20px 14px;background:#09111d;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:18px}.side-brand{display:flex;align-items:center;justify-content:center;padding:8px}.side-brand img{width:155px;max-width:100%;height:auto}.nav{display:grid;gap:5px}.nav button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:1px solid transparent;border-radius:10px;padding:11px 12px;background:transparent;color:#aebed2;font-weight:650}.nav button:hover,.nav button.active{background:#14263d;border-color:#23466e;color:#fff}.nav .ico{width:20px;text-align:center;color:#6db7ff;font-size:17px}.side-foot{margin-top:auto}.main{min-width:0;padding:24px clamp(14px,3vw,34px) 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}.eyebrow{font-size:11px;letter-spacing:.14em;color:#69aef5;font-weight:800}.top h1{font-size:25px;text-align:left;margin:4px 0}.userline{font-size:12px;color:var(--muted)}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}.toolbar input{max-width:320px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.metric,.panel{background:linear-gradient(145deg,#111e2e,#0b1421);border:1px solid var(--line);border-radius:15px}.metric{padding:16px;min-height:115px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:26px;margin:10px 0 4px;letter-spacing:-.03em}.metric small{font-size:11px;color:#6faef2}.panel{padding:17px;margin-top:16px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.panel h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:12px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}th{text-align:left;color:#8fa4bf;font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:750}th,td{padding:12px 10px;border-bottom:1px solid #1e3045;vertical-align:middle}td{color:#dce6f4}.pill{display:inline-block;border-radius:99px;padding:4px 8px;font-size:11px;font-weight:750;background:#172b42;color:#9bcaff}.pill.green{background:#103329;color:#74e5bb}.pill.amber{background:#382b16;color:#ffd27c}.pill.red{background:#3a1c27;color:#ff9baa}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions .btn{padding:7px 9px;font-size:11px}.empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-grid .wide{grid-column:1/-1}.section{display:none}.section.active{display:block}.note{border:1px solid #554323;background:#211b10;color:#e8c98c;padding:12px;border-radius:10px;font-size:12px;line-height:1.5;margin:12px 0}.errorbox{border:1px solid #633342;background:#29151d;color:#ffb9c3;padding:12px;border-radius:10px;margin:12px 0;font-size:12px}.success{color:var(--green)}.loading{color:#8fb6e3;font-size:13px;padding:18px}.chart{display:flex;align-items:end;gap:8px;height:130px;padding:12px 4px 0}.barcol{flex:1;min-width:0;display:grid;gap:6px;justify-items:center;height:100%;align-content:end}.bar{width:100%;max-width:38px;border-radius:6px 6px 2px 2px;background:linear-gradient(#3da4ff,#1559b7);min-height:3px}.barcol small{font-size:10px;color:var(--muted)}.two{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.mobile-head{display:none}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:650px){.shell{display:block}.side{position:relative;height:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);gap:8px}.side-brand{justify-content:flex-start;padding:3px}.side-brand img{width:120px}.nav{display:flex;overflow:auto;padding-bottom:3px}.nav button{white-space:nowrap;width:auto;padding:9px 11px;font-size:12px}.nav .ico{width:auto}.side-foot{display:none}.main{padding:18px 12px 40px}.top{align-items:flex-start}.top h1{font-size:21px}.grid{gap:9px}.metric{padding:12px;min-height:100px}.metric strong{font-size:21px}.panel{padding:13px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.toolbar input{max-width:none;flex:1}.top .btn{padding:8px 10px;font-size:11px}}
+</style>
+</head>
+<body>
+<section class="login-wrap" id="login-screen">
+ <form class="login" id="login-form">
+  <div class="brand"><img src="./img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt="ARIES SHOP"></div>
+  <h1>Administración</h1><p class="sub">Acceso privado al panel de control de ARIES SHOP.</p>
+  <label class="field">Correo electrónico<input id="login-email" type="email" autocomplete="username" required placeholder="Correo del administrador"></label>
+  <label class="field">Contraseña<input id="login-password" type="password" autocomplete="current-password" required placeholder="Contraseña"></label>
+  <button class="btn" id="login-submit" type="submit" style="width:100%">Iniciar sesión</button>
+  <p class="status" id="login-status" role="status" aria-live="polite">Se comprobará tu sesión y el rol de administrador en Supabase.</p>
+  <a class="back" href="./">Volver a ARIES SHOP</a>
+ </form>
 </section>
-<section id="admin-panel" hidden>
-<div class="card"><h1>Panel de administración</h1><p class="sub" id="admin-welcome">Sesión administrativa activa.</p><button class="admin-btn" id="admin-logout" type="button">Cerrar sesión administrativa</button></div>
-<div class="admin-grid">
-<form class="admin-card" id="category-form"><h2>Nueva categoría</h2><label>Nombre<input id="cat-name" required></label><label>Slug<input id="cat-slug" required></label><button class="admin-btn">Guardar categoría</button></form>
-<form class="admin-card" id="game-form"><h2>Nuevo juego</h2><label>Nombre<input id="game-name" required></label><label>Slug<input id="game-slug" required></label><label>Categoría<select id="game-category"><option value="">Sin categoría</option></select></label><label>URL de imagen<input id="game-image" type="url"></label><label>Descripción<textarea id="game-description"></textarea></label><button class="admin-btn">Guardar juego</button></form>
-<form class="admin-card" id="package-form"><h2>Nuevo paquete</h2><label>Juego<select id="package-game" required></select></label><label>Nombre<input id="package-name" required></label><label>Precio<input id="package-price" type="number" min="0" step="0.01" required></label><label>Moneda<input id="package-currency" value="ARS" maxlength="3"></label><button class="admin-btn">Guardar paquete</button></form>
-</div><section class="admin-card"><h2>Juegos publicados</h2><div id="games-list" class="admin-list"></div></section><section class="admin-card"><h2>Paquetes</h2><div id="packages-list" class="admin-list"></div></section>
-</section></main><script type="module" src="./admin/admin.js?v=aries-admin-login-form-20270101-2"></script></body></html>
+<div class="shell" id="admin-app" hidden>
+ <aside class="side">
+  <div class="side-brand"><img src="./img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt="ARIES SHOP"></div>
+  <nav class="nav" id="nav">
+   <button class="active" data-section="dashboard"><span class="ico">▦</span>Dashboard</button>
+   <button data-section="catalog"><span class="ico">◈</span>Juegos y paquetes</button>
+   <button data-section="orders"><span class="ico">▤</span>Pedidos</button>
+   <button data-section="deposits"><span class="ico">↗</span>Depósitos</button>
+   <button data-section="customers"><span class="ico">♙</span>Clientes</button>
+   <button data-section="wallets"><span class="ico">◉</span>Billeteras</button>
+   <button data-section="payments"><span class="ico">▣</span>Métodos de pago</button>
+   <button data-section="notifications"><span class="ico">♧</span>Notificaciones</button>
+   <button data-section="settings"><span class="ico">⚙</span>Configuración</button>
+   <button data-section="audit"><span class="ico">⌁</span>Actividad</button>
+  </nav>
+  <div class="side-foot"><button class="btn ghost" id="logout" style="width:100%">Cerrar sesión</button></div>
+ </aside>
+ <main class="main">
+  <header class="top"><div><div class="eyebrow">ARIES SHOP / CONTROL CENTER</div><h1 id="page-title">Dashboard</h1><div class="userline" id="admin-user"></div></div><button class="btn ghost" id="refresh-all">↻ Actualizar</button></header>
+  <div id="global-status" class="muted" role="status" aria-live="polite"></div>
+  <section class="section active" id="section-dashboard">
+   <div class="grid">
+    <article class="metric"><span>Ventas registradas</span><strong id="m-sales">—</strong><small>Pedidos completados</small></article>
+    <article class="metric"><span>Pedidos pendientes</span><strong id="m-pending">—</strong><small>Requieren revisión</small></article>
+    <article class="metric"><span>Depósitos pendientes</span><strong id="m-deposits">—</strong><small>Solicitudes por revisar</small></article>
+    <article class="metric"><span>Clientes registrados</span><strong id="m-customers">—</strong><small>Perfiles de Supabase</small></article>
+   </div>
+   <div class="two">
+    <div class="panel"><div class="panel-head"><h2>Ventas recientes</h2><span class="muted">Pedidos completados</span></div><div id="sales-chart" class="chart"></div></div>
+    <div class="panel"><div class="panel-head"><h2>Actividad reciente</h2></div><div id="recent-activity"></div></div>
+   </div>
+   <div class="panel"><div class="panel-head"><h2>Últimos pedidos</h2><button class="btn ghost" data-go="orders">Ver todos</button></div><div id="dashboard-orders"></div></div>
+  </section>
+  <section class="section" id="section-catalog">
+   <div class="two">
+    <div class="panel"><div class="panel-head"><h2 id="category-form-title">Nueva categoría</h2></div><form id="category-form"><input type="hidden" id="category-id"><div class="form-grid"><label class="field">Nombre<input id="category-name" required></label><label class="field">Slug<input id="category-slug" required></label><label class="field wide">Descripción<textarea id="category-description" rows="2"></textarea></label></div><div class="actions"><button class="btn">Guardar categoría</button><button type="button" class="btn ghost" id="category-cancel">Limpiar</button></div></form></div>
+    <div class="panel"><div class="panel-head"><h2 id="game-form-title">Nuevo juego</h2></div><form id="game-form"><input type="hidden" id="game-id"><div class="form-grid"><label class="field">Nombre<input id="game-name" required></label><label class="field">Slug<input id="game-slug" required></label><label class="field">Categoría<select id="game-category"><option value="">Sin categoría</option></select></label><label class="field">URL de imagen<input id="game-image" type="url"></label><label class="field wide">Descripción<textarea id="game-description" rows="2"></textarea></label></div><div class="actions"><button class="btn">Guardar juego</button><button type="button" class="btn ghost" id="game-cancel">Limpiar</button></div></form></div>
+   </div>
+   <div class="panel"><div class="panel-head"><h2 id="package-form-title">Nuevo paquete</h2></div><form id="package-form"><input type="hidden" id="package-id"><div class="form-grid"><label class="field">Juego<select id="package-game" required></select></label><label class="field">Nombre del paquete<input id="package-name" required></label><label class="field">Precio<input id="package-price" type="number" min="0" step="0.01" required></label><label class="field">Moneda<input id="package-currency" value="ARS" maxlength="3"></label><label class="field wide">Descripción<input id="package-description"></label></div><div class="actions"><button class="btn">Guardar paquete</button><button type="button" class="btn ghost" id="package-cancel">Limpiar</button></div></form></div>
+   <div class="panel"><div class="panel-head"><h2>Categorías</h2></div><div id="categories-table"></div></div>
+   <div class="panel"><div class="panel-head"><h2>Juegos</h2><input id="games-search" placeholder="Buscar juego…"></div><div id="games-table"></div></div>
+   <div class="panel"><div class="panel-head"><h2>Paquetes</h2><input id="packages-search" placeholder="Buscar paquete…"></div><div id="packages-table"></div></div>
+  </section>
+  <section class="section" id="section-orders"><div class="toolbar"><input id="orders-search" placeholder="Buscar número de pedido o cliente"><select id="orders-filter"><option value="">Todos los estados</option><option>pending</option><option>processing</option><option>completed</option><option>rejected</option><option>cancelled</option></select></div><div class="panel"><div id="orders-table"></div></div></section>
+  <section class="section" id="section-deposits"><div class="note">La aprobación de depósitos y la acreditación de saldo requieren una RPC transaccional segura. Esta sección permite revisar las solicitudes, pero no acreditará saldo ni marcará depósitos como aprobados hasta instalar esa función en Supabase.</div><div class="toolbar"><input id="deposits-search" placeholder="Buscar depósito o cliente"><select id="deposits-filter"><option value="">Todos los estados</option><option>pending</option><option>approved</option><option>rejected</option><option>cancelled</option></select></div><div class="panel"><div id="deposits-table"></div></div></section>
+  <section class="section" id="section-customers"><div class="toolbar"><input id="customers-search" placeholder="Buscar nombre o correo"></div><div class="panel"><div id="customers-table"></div></div></section>
+  <section class="section" id="section-wallets"><div class="toolbar"><input id="wallets-search" placeholder="Buscar usuario por correo o ID"></div><div class="panel"><div id="wallets-table"></div></div><div class="note">El panel muestra saldos y movimientos. No se permiten ajustes manuales hasta disponer de una operación segura que registre simultáneamente el movimiento y el nuevo saldo.</div></section>
+  <section class="section" id="section-payments"><div class="panel"><div class="panel-head"><h2 id="method-form-title">Nuevo método de pago</h2></div><form id="method-form"><input type="hidden" id="method-id"><div class="form-grid"><label class="field">Nombre<input id="method-name" required></label><label class="field">Código único<input id="method-code" required></label><label class="field wide">Instrucciones<textarea id="method-instructions" rows="3"></textarea></label></div><div class="actions"><button class="btn">Guardar método</button><button class="btn ghost" type="button" id="method-cancel">Limpiar</button></div></form></div><div class="panel"><div id="methods-table"></div></div></section>
+  <section class="section" id="section-notifications"><div class="panel"><h2>Enviar notificación</h2><p class="muted">Se guardará en Supabase para que la tienda pueda mostrarla.</p><form id="notification-form"><div class="form-grid"><label class="field">Título<input id="notification-title" required></label><label class="field">Tipo<select id="notification-type"><option value="info">Información</option><option value="success">Éxito</option><option value="warning">Aviso</option><option value="error">Importante</option></select></label><label class="field wide">Mensaje<textarea id="notification-message" required rows="3"></textarea></label></div><button class="btn">Publicar notificación global</button></form></div><div class="panel"><h2>Notificaciones recientes</h2><div id="notifications-table"></div></div></section>
+  <section class="section" id="section-settings"><div class="panel"><h2>Configuración guardada</h2><p class="muted">Lectura directa de store_settings. No se muestran valores privados como si fueran públicos.</p><div id="settings-table"></div></div></section>
+  <section class="section" id="section-audit"><div class="panel"><h2>Registro de actividad administrativa</h2><div id="audit-table"></div></div></section>
+ </main>
+</div>
+<script type="module" src="./admin/admin.js?v=aries-admin-control-center-20270101-1"></script>
+</body></html>
