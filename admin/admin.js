@@ -1,13 +1,19 @@
 import { supabase } from '../supabase-client.js';
 const $=id=>document.getElementById(id); const status=(s)=>$('admin-status').textContent=s; const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
 let admin=false;
+const ADMIN_LOGIN_MARKER='aries-admin-authenticated';
+sessionStorage.removeItem(ADMIN_LOGIN_MARKER);
 async function guard(){
  const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError){admin=false;$('admin-panel').hidden=true;$('admin-login-card').hidden=false;status('No se pudo comprobar la sesión. Inténtalo nuevamente.');return;}
- if(!user){admin=false;$('admin-panel').hidden=true;$('admin-login-card').hidden=false;return;}
+ if(!user){admin=false;$('admin-panel').hidden=true;$('admin-login-card').hidden=false;sessionStorage.removeItem(ADMIN_LOGIN_MARKER);return;}
+ if(sessionStorage.getItem(ADMIN_LOGIN_MARKER)!=='yes'){
+  await supabase.auth.signOut();sessionStorage.removeItem(ADMIN_LOGIN_MARKER);admin=false;$('admin-panel').hidden=true;$('admin-login-card').hidden=false;
+  status('Inicia sesión aquí para acceder a la administración.');return;
+ }
  const {data,error}=await supabase.from('profiles').select('role,email').eq('id',user.id).maybeSingle();
  if(error||data?.role!=='admin'){
-  admin=false;$('admin-panel').hidden=true;$('admin-login-card').hidden=false;
+  admin=false;sessionStorage.removeItem(ADMIN_LOGIN_MARKER);$('admin-panel').hidden=true;$('admin-login-card').hidden=false;
   status('Acceso denegado: esta cuenta no tiene permisos de administrador.');
   await supabase.auth.signOut();
   return;
@@ -24,6 +30,7 @@ $('admin-login-form').onsubmit=async e=>{
   const email=$('admin-email').value.trim(),password=$('admin-password').value;
   const {error}=await supabase.auth.signInWithPassword({email,password});
   if(error)throw error;
+  sessionStorage.setItem(ADMIN_LOGIN_MARKER,'yes');
   await guard();
  }catch(error){status(error.message||'No se pudo iniciar sesión.');}
  finally{button.disabled=false;button.textContent='Iniciar sesión';$('admin-password').value='';}
