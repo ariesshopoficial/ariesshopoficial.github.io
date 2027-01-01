@@ -8,7 +8,7 @@ let games=[], activeGame=null, activePackages=[];
 function showView(name){
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
  const el=$('view-'+name);if(el)el.classList.add('active');
- const nav=$('.bottom-nav');
+ const nav=document.querySelector('.bottom-nav');
  const navIndex={inicio:0,ordenes:1,wallet:2,perfil:3}[name];
  if(nav&&navIndex!==undefined){
   nav.querySelectorAll('.nav-item').forEach((item,index)=>item.classList.toggle('active',index===navIndex));
