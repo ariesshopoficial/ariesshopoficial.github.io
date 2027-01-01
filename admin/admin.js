@@ -83,7 +83,7 @@ function renderCatalog(){
   return '<article class="game-card">'+image+'<div class="game-card-info"><h3>'+esc(g.name)+'</h3><p>'+(esc(g.description||'Sin descripción'))+'</p><div class="game-meta">'+(cat?'<span class="pill">'+esc(cat.name)+'</span>':'<span class="pill">Sin categoría</span>')+'<span class="pill '+(g.is_active?'green':'red')+'">'+(g.is_active?'Publicado':'Oculto')+'</span><span class="pill">'+cache.packages.filter(p=>p.game_id===g.id).length+' paquetes</span></div></div><details class="game-menu"><summary aria-label="Opciones del juego">⋮</summary><div class="game-menu-pop"><button type="button" data-edit-game="'+esc(g.id)+'">Editar juego</button><button type="button" data-toggle-game="'+esc(g.id)+'" data-active="'+String(!!g.is_active)+'">'+(g.is_active?'Ocultar':'Publicar')+'</button></div></details></article>';
  }).join(''):'<div class="games-empty">No se encontraron juegos. Pulsa + para añadir el primero.</div>';
 }
-function slugify(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90);}
+function slugify(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90);}
 function openGameModal(gameId){
  const game=gameId?cache.games.find(g=>g.id===gameId):null;
  $('game-form').reset();$('game-id').value=game?.id||'';$('game-current-image').value=game?.image_url||'';$('game-image-file').value='';
@@ -183,7 +183,7 @@ document.addEventListener('click',async e=>{
   const mapping=[['data-toggle-category','categories','toggleCategory'],['data-toggle-game','games','toggleGame'],['data-toggle-package','packages','togglePackage'],['data-toggle-method','payment_methods','toggleMethod']];
   const match=mapping.find(([attr])=>t.hasAttribute(attr));const [key,tableName,dataKey]=match;const rowId=t.dataset[dataKey];const wasActive=t.dataset.active==='true';
   const {error}=await supabase.from(tableName).update({is_active:!wasActive}).eq('id',rowId);
-  if(error){status('No se pudo cambiar el estado: '+errText(error),true);return;}await audit('toggle_status',tableName,rowId,{is_active:!wasActive});await refreshAll();
+  if(error){status('No se pudo cambiar el estado: '+errText(error),true);return;}await audit('toggle_status',tableName,rowId,{is_active:!wasActive});await refreshAll();if($('game-id').value)renderGamePackages($('game-id').value);
  }
 });
 $('add-game').addEventListener('click',()=>openGameModal());
