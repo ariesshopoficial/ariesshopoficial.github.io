@@ -145,18 +145,20 @@ $('game-grid')?.addEventListener('click',()=>{});
 supabase.auth.onAuthStateChange(async(event,session)=>{const user=await updateSession();const dlg=$('aries-auth-dialog');if(session?.user){window.__ariesRequireLogin=false;if(dlg?.open)dlg.close();if(window.__ariesIsAdmin&&event!=='INITIAL_SESSION')window.location.href='./admin.html';}else if(event==='SIGNED_OUT'){window.__ariesRequireLogin=true;authDialog();$('auth-close').hidden=true;if(!dlg?.open)$('aries-auth-dialog').showModal();}});
 /* Cargar el catálogo en paralelo mientras se resuelve la sesión.
    La capa inicial del CSS mantiene la tienda completamente cubierta hasta aquí. */
-let initialUser=null;
+/* Mostrar el formulario de acceso inmediatamente: no esperar a la red para pintar el login. */
+window.__ariesRequireLogin=true;
+authDialog();
+$('auth-close').hidden=true;
+if(!$('aries-auth-dialog').open)$('aries-auth-dialog').showModal();
 const productsLoading=loadGames().catch(error=>{console.error('Error cargando catálogo:',error);});
+let initialUser=null;
 try{initialUser=await updateSession();}
-catch(error){console.error('Error inicializando autenticación:',error);initialUser=null;}
-if(!initialUser){
- window.__ariesRequireLogin=true;
- authDialog();
- $('auth-close').hidden=true;
- if(!$('aries-auth-dialog').open)$('aries-auth-dialog').showModal();
-}else{
+catch(error){console.error('Error inicializando autenticación:',error);}
+if(initialUser){
  window.__ariesRequireLogin=false;
+ $('aries-auth-dialog')?.close();
+ if(window.__ariesIsAdmin){window.location.replace('./admin.html');}
+}else{
+ window.__ariesRequireLogin=true;
 }
-document.body.classList.add('aries-auth-ready');
-if(initialUser&&window.__ariesIsAdmin){window.location.replace('./admin.html');}
 await productsLoading;
