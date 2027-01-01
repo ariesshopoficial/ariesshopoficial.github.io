@@ -103,7 +103,7 @@ function renderGamePackages(gameId){
 }
 async function uploadGameImage(file,gameId){
  if(!file)return $('game-current-image').value||null;
- if(!/^image\\/(png|jpeg|webp|avif)$/.test(file.type))throw new Error('Selecciona una imagen PNG, JPG, WEBP o AVIF.');
+ if(!['image/png','image/jpeg','image/webp','image/avif'].includes(file.type))throw new Error('Selecciona una imagen PNG, JPG, WEBP o AVIF.');
  if(file.size>5*1024*1024)throw new Error('La imagen no puede superar los 5 MB.');
  const ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'})[file.type];
  const path=(gameId||crypto.randomUUID())+'/'+Date.now()+'.'+ext;
