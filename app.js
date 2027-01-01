@@ -142,7 +142,7 @@ $('search-input')?.addEventListener('input',renderGames);
 $('login-button')?.addEventListener('click',()=>{authDialog();$('aries-auth-dialog').showModal();});
 $('logout-button')?.addEventListener('click',async()=>{await supabase.auth.signOut();updateSession();});
 $('game-grid')?.addEventListener('click',()=>{});
-supabase.auth.onAuthStateChange(async(event,session)=>{const user=await updateSession();const dlg=$('aries-auth-dialog');if(session?.user){window.__ariesRequireLogin=false;if(dlg?.open)dlg.close();if(window.__ariesIsAdmin&&event!=='INITIAL_SESSION')window.location.href='./admin.html';}else if(event==='SIGNED_OUT'){window.__ariesRequireLogin=true;authDialog();$('auth-close').hidden=true;if(!dlg?.open)$('aries-auth-dialog').showModal();}});
+supabase.auth.onAuthStateChange(async(event,session)=>{const user=await updateSession();const dlg=$('aries-auth-dialog');if(user&&session?.user){window.__ariesRequireLogin=false;if(dlg?.open)dlg.close();if(window.__ariesIsAdmin&&event!=='INITIAL_SESSION')window.location.href='./admin.html';}else if(event==='SIGNED_OUT'){window.__ariesRequireLogin=true;authDialog();$('auth-close').hidden=true;if(!dlg?.open)$('aries-auth-dialog').showModal();}});
 /* Cargar el catálogo en paralelo mientras se resuelve la sesión.
    La capa inicial del CSS mantiene la tienda completamente cubierta hasta aquí. */
 /* Mostrar el formulario de acceso inmediatamente: no esperar a la red para pintar el login. */
