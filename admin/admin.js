@@ -8,6 +8,7 @@ const stateLabel = s => ({pending:'Pendiente',processing:'En proceso',completed:
 const pill = s => '<span class="pill '+(['completed','approved'].includes(s)?'green':['pending','processing'].includes(s)?'amber':['rejected','cancelled'].includes(s)?'red':'')+'">'+esc(stateLabel(s))+'</span>';
 const table = (headers, rows) => rows.length ? '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>' : '<div class="empty">No hay registros para mostrar.</div>';
 const errText = e => e?.message || String(e || 'Error desconocido');
+const ADMIN_GATE='aries-admin-entry';
 let adminUser=null, cache={categories:[],games:[],packages:[],orders:[],deposits:[],profiles:[],wallets:[],methods:[],notifications:[],settings:[],audit:[],payments:[]};
 let busy=false;
 function status(message, error=false){$('global-status').textContent=message||'';$('global-status').style.color=error?'#ff9baa':'#91a2ba';}
@@ -18,10 +19,11 @@ async function guard(){
  try{
   const {data:{user},error}=await supabase.auth.getUser();
   if(error) throw error;
-  if(!user){showApp(false);return;}
+  if(!user){sessionStorage.removeItem(ADMIN_GATE);showApp(false);return;}
+  if(sessionStorage.getItem(ADMIN_GATE)!=='yes'){showApp(false);loginStatus('Inicia sesión desde esta página para acceder a la administración.');return;}
   const {data:profile,error:profileError}=await supabase.from('profiles').select('id,email,display_name,role').eq('id',user.id).maybeSingle();
   if(profileError) throw profileError;
-  if(profile?.role!=='admin'){await supabase.auth.signOut();showApp(false);loginStatus('Acceso denegado: esta cuenta no tiene permisos de administrador.');return;}
+  if(profile?.role!=='admin'){sessionStorage.removeItem(ADMIN_GATE);await supabase.auth.signOut();showApp(false);loginStatus('Acceso denegado: esta cuenta no tiene permisos de administrador.');return;}
   adminUser={...user,...profile};showApp(true);
   $('admin-user').textContent='Conectado como '+(profile.display_name||profile.email||user.email||'Administrador');
   await refreshAll();
@@ -128,10 +130,10 @@ async function save(tableName,payload,id,action){
 }
 $('login-form').addEventListener('submit',async e=>{
  e.preventDefault();const b=$('login-submit');b.disabled=true;b.textContent='Verificando…';loginStatus('Comprobando credenciales y permisos…');
- try{const {error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});if(error)throw error;await guard();}
+ try{const {error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});if(error)throw error;sessionStorage.setItem(ADMIN_GATE,'yes');await guard();}
  catch(e){loginStatus(errText(e));}finally{b.disabled=false;b.textContent='Iniciar sesión';$('login-password').value='';}
 });
-$('logout').onclick=async()=>{await supabase.auth.signOut();adminUser=null;showApp(false);loginStatus('Sesión cerrada.');};
+$('logout').onclick=async()=>{sessionStorage.removeItem(ADMIN_GATE);await supabase.auth.signOut();adminUser=null;showApp(false);loginStatus('Sesión cerrada.');};
 $('refresh-all').onclick=refreshAll;
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-section]');if(b)navigate(b.dataset.section);});
 document.addEventListener('click',async e=>{
