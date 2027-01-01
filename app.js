@@ -157,7 +157,7 @@ catch(error){console.error('Error inicializando autenticación:',error);}
 if(initialUser){
  window.__ariesRequireLogin=false;
  $('aries-auth-dialog')?.close();
- if(window.__ariesIsAdmin){window.location.replace('./admin.html');}
+
 }else{
  window.__ariesRequireLogin=true;
 }
