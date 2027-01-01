@@ -110,14 +110,17 @@ async function authGoogle(){
  catch(error){m.textContent=error.message||'No se pudo conectar con Google.';m.className='auth-message error';b.disabled=false}
 }
 async function updateSession(){
- const {data,error}=await supabase.auth.getUser();
- const user=error?null:data.user;
+ let user=null;
+ try{const result=await supabase.auth.getUser();if(!result.error)user=result.data?.user||null;}
+ catch(error){console.error('Error comprobando sesión:',error);}
  const loginButton=$('login-button'),logoutButton=$('logout-button');
  window.__ariesIsAdmin=false;
  if(user){
-  const {data:profile,error:profileError}=await supabase.from('profiles').select('role,email,display_name').eq('id',user.id).maybeSingle();
-  if(!profileError&&profile?.role==='admin')window.__ariesIsAdmin=true;
-  if(profileError)console.warn('No se pudo consultar el rol del perfil en Supabase:',profileError.message);
+  try{
+   const {data:profile,error:profileError}=await supabase.from('profiles').select('role,email,display_name').eq('id',user.id).maybeSingle();
+   if(!profileError&&profile?.role==='admin')window.__ariesIsAdmin=true;
+   if(profileError)console.warn('No se pudo consultar el rol del perfil en Supabase:',profileError.message);
+  }catch(error){console.warn('No se pudo consultar el perfil:',error);}
   if(loginButton)loginButton.hidden=true;
   if(logoutButton)logoutButton.hidden=false;
   if($('profile-role')){$('profile-role').textContent=window.__ariesIsAdmin?'Administrador':'Cliente';$('profile-role').classList.toggle('ax-tag-admin',window.__ariesIsAdmin);}
@@ -142,16 +145,18 @@ $('game-grid')?.addEventListener('click',()=>{});
 supabase.auth.onAuthStateChange(async(event,session)=>{const user=await updateSession();const dlg=$('aries-auth-dialog');if(session?.user){window.__ariesRequireLogin=false;if(dlg?.open)dlg.close();if(window.__ariesIsAdmin&&event!=='INITIAL_SESSION')window.location.href='./admin.html';}else if(event==='SIGNED_OUT'){window.__ariesRequireLogin=true;authDialog();$('auth-close').hidden=true;if(!dlg?.open)$('aries-auth-dialog').showModal();}});
 /* Cargar el catálogo en paralelo mientras se resuelve la sesión.
    La capa inicial del CSS mantiene la tienda completamente cubierta hasta aquí. */
-const productsLoading=loadGames();
-const initialUser=await updateSession();
+let initialUser=null;
+const productsLoading=loadGames().catch(error=>{console.error('Error cargando catálogo:',error);});
+try{initialUser=await updateSession();}
+catch(error){console.error('Error inicializando autenticación:',error);initialUser=null;}
 if(!initialUser){
  window.__ariesRequireLogin=true;
  authDialog();
  $('auth-close').hidden=true;
- $('aries-auth-dialog').showModal();
+ if(!$('aries-auth-dialog').open)$('aries-auth-dialog').showModal();
 }else{
  window.__ariesRequireLogin=false;
- if(window.__ariesIsAdmin){window.location.replace('./admin.html');}
 }
 document.body.classList.add('aries-auth-ready');
+if(initialUser&&window.__ariesIsAdmin){window.location.replace('./admin.html');}
 await productsLoading;
