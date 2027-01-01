@@ -25,7 +25,7 @@ async function guard(){
   if(profileError) throw profileError;
   if(profile?.role!=='admin'){sessionStorage.removeItem(ADMIN_GATE);await supabase.auth.signOut();showApp(false);loginStatus('Acceso denegado: esta cuenta no tiene permisos de administrador.');return;}
   adminUser={...user,...profile};showApp(true);
-  $('admin-user').textContent='Conectado como '+(profile.display_name||profile.email||user.email||'Administrador');
+  $('admin-user').textContent='Conectado como '+(profile.display_name||profile.email||user.email||'Administrador');$('security-info').textContent='Administrador: '+(profile.email||user.email||'Cuenta validada')+' · Rol: admin · Autenticación: Supabase';
   await refreshAll();
  }catch(e){showApp(false);loginStatus('No se pudo validar el acceso: '+errText(e));}
 }
@@ -119,7 +119,7 @@ function renderAudit(){
 }
 function navigate(name){
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='section-'+name));
- document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.section===name&&(!x.dataset.titleOverride||x.dataset.titleOverride===labels[name])));
+ const chosenTitle=window.__ariesNavTitle||labels[name];document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.section===name&&(x.dataset.titleOverride||labels[name])===chosenTitle));
  const labels={dashboard:'Dashboard',catalog:'Juegos y productos',orders:'Pedidos',recharges:'Recargas',deposits:'Depósitos',customers:'Clientes',wallets:'Billeteras',payments:'Pagos',methods:'Métodos de pago',notifications:'Notificaciones',statistics:'Estadísticas',settings:'Configuración',audit:'Actividad',security:'Seguridad'};
  $('page-title').textContent=window.__ariesNavTitle||labels[name]||'Administración';window.__ariesNavTitle=null;closeMenu();
 }
