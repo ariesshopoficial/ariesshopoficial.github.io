@@ -48,7 +48,6 @@ function authDialog(){
  document.body.append(d);
  $('auth-close').onclick=()=>{if(!window.__ariesRequireLogin)d.close();};
  d.addEventListener('cancel',e=>{if(window.__ariesRequireLogin)e.preventDefault();});
- d.addEventListener('close',()=>{if(window.__ariesRequireLogin&&!supabase.auth.getSession().then){}});
 
  $('auth-switch-action').onclick=()=>setAuthMode($('auth-name-box').hidden?'signup':'signin');
  $('auth-eye').onclick=()=>{const p=$('auth-password'),show=p.type==='password';p.type=show?'text':'password';$('auth-eye').setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');$('auth-eye').classList.toggle('is-visible',show);};
@@ -118,7 +117,7 @@ $('search-input')?.addEventListener('input',renderGames);
 $('login-button')?.addEventListener('click',()=>{authDialog();$('aries-auth-dialog').showModal();});
 $('logout-button')?.addEventListener('click',async()=>{await supabase.auth.signOut();updateSession();});
 $('game-grid')?.addEventListener('click',()=>{});
-supabase.auth.onAuthStateChange(async(event,session)=>{await updateSession();if(session?.user){window.__ariesRequireLogin=false;const dlg=$('aries-auth-dialog');if(dlg?.open)dlg.close();}});
+supabase.auth.onAuthStateChange(async(event,session)=>{await updateSession();const dlg=$('aries-auth-dialog');if(session?.user){window.__ariesRequireLogin=false;if(dlg?.open)dlg.close();}else if(event==='SIGNED_OUT'){window.__ariesRequireLogin=true;authDialog();$('auth-close').hidden=true;if(!dlg?.open)$('aries-auth-dialog').showModal();}});
 await loadGames();
 const initialUser=await updateSession();
 if(!initialUser){
