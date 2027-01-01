@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d15"><title>Acceso de administración · ARIES SHOP</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif;background:#050a14;color:#f4f8ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0,rgba(22,135,255,.22),transparent 48%),#050a14}
+.wrap{width:min(100%,460px)}.brand{text-align:center;margin-bottom:22px}.brand img{width:190px;max-width:65%;height:auto;object-fit:contain;filter:drop-shadow(0 0 18px #1687ff55)}
+.card{padding:26px;border:1px solid #25466e;border-radius:22px;background:linear-gradient(150deg,#111d30,#080f1b);box-shadow:0 20px 60px #0008,0 0 28px #087bff18}
+h1{font-size:23px;margin:0 0 8px;text-align:center}p.sub{margin:0 0 22px;text-align:center;color:#9eb0c9;font-size:13px;line-height:1.5}
+label{display:grid;gap:7px;margin:14px 0;color:#dce8fa;font-size:13px;font-weight:700}
+input{height:48px;width:100%;border:1px solid #30445f;border-radius:11px;padding:0 13px;background:#070e19;color:#fff;font:inherit;outline:none}
+input:focus{border-color:#1687ff;box-shadow:0 0 0 3px #1687ff22}
+button{width:100%;min-height:47px;margin-top:14px;border:1px solid #62b5ff66;border-radius:11px;background:linear-gradient(110deg,#1687ff,#1760e9);color:white;font-weight:800;font-size:14px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.status{min-height:20px;margin:14px 0 0;text-align:center;color:#a9bdd9;font-size:13px;line-height:1.45}
+.back{display:block;margin-top:18px;text-align:center;color:#8dbdff;text-decoration:none;font-size:13px}
+#admin-panel{margin-top:22px}#admin-panel[hidden],#admin-login-card[hidden]{display:none!important}
+.admin-grid{display:grid;gap:14px}.admin-card{padding:16px;margin:14px 0;border:1px solid #263c58;border-radius:15px;background:#0a1423}
+.admin-card h2{font-size:17px;margin:0 0 12px}.admin-card label{margin:10px 0}.admin-card input,.admin-card select,.admin-card textarea{min-height:42px;width:100%;padding:9px;border:1px solid #30445f;border-radius:9px;background:#070e19;color:#fff}
+.admin-card textarea{min-height:80px}.admin-card button{margin-top:8px}.admin-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #26364c}.admin-row button{width:auto;min-height:35px;margin:0;padding:0 12px}
+@media(min-width:720px){#admin-panel .admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body><main class="wrap">
+<div class="brand"><img src="./img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt="ARIES SHOP"></div>
+<section class="card" id="admin-login-card">
+<h1>Acceso de administrador</h1><p class="sub">Inicia sesión con la cuenta autorizada para administrar ARIES SHOP.</p>
+<form id="admin-login-form">
+<label for="admin-email">Correo electrónico</label><input id="admin-email" type="email" autocomplete="username" placeholder="admin@ejemplo.com" required>
+<label for="admin-password">Contraseña</label><input id="admin-password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+<button class="admin-btn" id="admin-login" type="submit">Iniciar sesión</button>
+</form><p class="status" id="admin-status" role="status" aria-live="polite">Acceso exclusivo para administradores.</p>
+<a class="back" href="../">Volver a la tienda</a>
+</section>
+<section id="admin-panel" hidden>
+<div class="card"><h1>Panel de administración</h1><p class="sub" id="admin-welcome">Sesión administrativa activa.</p><button class="admin-btn" id="admin-logout" type="button">Cerrar sesión administrativa</button></div>
+<div class="admin-grid">
+<form class="admin-card" id="category-form"><h2>Nueva categoría</h2><label>Nombre<input id="cat-name" required></label><label>Slug<input id="cat-slug" required></label><button class="admin-btn">Guardar categoría</button></form>
+<form class="admin-card" id="game-form"><h2>Nuevo juego</h2><label>Nombre<input id="game-name" required></label><label>Slug<input id="game-slug" required></label><label>Categoría<select id="game-category"><option value="">Sin categoría</option></select></label><label>URL de imagen<input id="game-image" type="url"></label><label>Descripción<textarea id="game-description"></textarea></label><button class="admin-btn">Guardar juego</button></form>
+<form class="admin-card" id="package-form"><h2>Nuevo paquete</h2><label>Juego<select id="package-game" required></select></label><label>Nombre<input id="package-name" required></label><label>Precio<input id="package-price" type="number" min="0" step="0.01" required></label><label>Moneda<input id="package-currency" value="ARS" maxlength="3"></label><button class="admin-btn">Guardar paquete</button></form>
+</div><section class="admin-card"><h2>Juegos publicados</h2><div id="games-list" class="admin-list"></div></section><section class="admin-card"><h2>Paquetes</h2><div id="packages-list" class="admin-list"></div></section>
+</section></main><script type="module" src="./admin/admin.js?v=aries-admin-login-form-20270101-2"></script></body></html>
