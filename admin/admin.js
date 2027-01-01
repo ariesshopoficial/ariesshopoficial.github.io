@@ -74,12 +74,43 @@ function renderDashboardOrders(){
 }
 function renderCatalog(){
  $('game-category').innerHTML='<option value="">Sin categoría</option>'+cache.categories.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
- $('package-game').innerHTML=cache.games.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>').join('');
- $('categories-table').innerHTML=table(['Categoría','Slug','Estado','Acciones'],cache.categories.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.slug)+'</td><td>'+pill(c.is_active?'completed':'cancelled')+'</td><td><div class="actions"><button class="btn ghost" data-edit-category="'+esc(c.id)+'">Editar</button><button class="btn ghost" data-toggle-category="'+esc(c.id)+'" data-active="'+c.is_active+'">'+(c.is_active?'Ocultar':'Publicar')+'</button></div></td></tr>'));
- const gs=cache.games.filter(g=>(g.name+' '+g.slug).toLowerCase().includes(($('games-search').value||'').toLowerCase()));
- $('games-table').innerHTML=table(['Juego','Slug','Categoría','Estado','Acciones'],gs.map(g=>'<tr><td><b>'+esc(g.name)+'</b></td><td>'+esc(g.slug)+'</td><td>'+esc(cache.categories.find(c=>c.id===g.category_id)?.name||'—')+'</td><td>'+pill(g.is_active?'completed':'cancelled')+'</td><td><div class="actions"><button class="btn ghost" data-edit-game="'+esc(g.id)+'">Editar</button><button class="btn ghost" data-toggle-game="'+esc(g.id)+'" data-active="'+g.is_active+'">'+(g.is_active?'Ocultar':'Publicar')+'</button></div></td></tr>'));
- const ps=cache.packages.filter(p=>(p.name+' '+(cache.games.find(g=>g.id===p.game_id)?.name||'')).toLowerCase().includes(($('packages-search').value||'').toLowerCase()));
- $('packages-table').innerHTML=table(['Paquete','Juego','Precio','Estado','Acciones'],ps.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(cache.games.find(g=>g.id===p.game_id)?.name||'—')+'</td><td>'+money(p.price,p.currency)+'</td><td>'+pill(p.is_active?'completed':'cancelled')+'</td><td><div class="actions"><button class="btn ghost" data-edit-package="'+esc(p.id)+'">Editar</button><button class="btn ghost" data-toggle-package="'+esc(p.id)+'" data-active="'+p.is_active+'">'+(p.is_active?'Ocultar':'Publicar')+'</button></div></td></tr>'));
+ const q=($('games-search').value||'').trim().toLowerCase();
+ const games=cache.games.filter(g=>(String(g.name||'')+' '+String(g.slug||'')+' '+String(g.description||'')).toLowerCase().includes(q));
+ $('games-count').textContent=games.length+' de '+cache.games.length+' juegos';
+ $('games-grid').innerHTML=games.length?games.map(g=>{
+  const cat=cache.categories.find(c=>c.id===g.category_id);
+  const image=g.image_url?'<img class="game-card-image" src="'+esc(g.image_url)+'" alt="'+esc(g.name)+'" loading="lazy">':'<div class="game-card-image game-card-placeholder">Sin imagen</div>';
+  return '<article class="game-card">'+image+'<div class="game-card-info"><h3>'+esc(g.name)+'</h3><p>'+(esc(g.description||'Sin descripción'))+'</p><div class="game-meta">'+(cat?'<span class="pill">'+esc(cat.name)+'</span>':'<span class="pill">Sin categoría</span>')+'<span class="pill '+(g.is_active?'green':'red')+'">'+(g.is_active?'Publicado':'Oculto')+'</span><span class="pill">'+cache.packages.filter(p=>p.game_id===g.id).length+' paquetes</span></div></div><details class="game-menu"><summary aria-label="Opciones del juego">⋮</summary><div class="game-menu-pop"><button type="button" data-edit-game="'+esc(g.id)+'">Editar juego</button><button type="button" data-toggle-game="'+esc(g.id)+'" data-active="'+String(!!g.is_active)+'">'+(g.is_active?'Ocultar':'Publicar')+'</button></div></details></article>';
+ }).join(''):'<div class="games-empty">No se encontraron juegos. Pulsa + para añadir el primero.</div>';
+}
+function slugify(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90);}
+function openGameModal(gameId){
+ const game=gameId?cache.games.find(g=>g.id===gameId):null;
+ $('game-form').reset();$('game-id').value=game?.id||'';$('game-current-image').value=game?.image_url||'';$('game-image-file').value='';
+ $('game-name').value=game?.name||'';$('game-slug').value=game?.slug||'';$('game-category').value=game?.category_id||'';$('game-description').value=game?.description||'';
+ $('game-modal-title').textContent=game?'Editar juego':'Añadir juego';$('game-modal-subtitle').textContent=game?'Actualiza la información y administra sus paquetes.':'Añade el nombre, la imagen y la descripción del juego.';
+ $('game-save-status').textContent='';$('save-game-btn').textContent=game?'Guardar cambios':'Guardar juego';
+ $('game-image-preview').innerHTML=game?.image_url?'<img src="'+esc(game.image_url)+'" alt="Vista previa">':'<span>Imagen del juego</span>';
+ $('game-packages-area').hidden=!game;
+ $('modal-package-form').reset();$('modal-package-id').value='';$('modal-package-currency').value='ARS';$('modal-package-title').textContent='Añadir paquete';
+ if(game)renderGamePackages(game.id);else $('game-packages-list').innerHTML='';
+ $('game-modal').hidden=false;document.body.style.overflow='hidden';
+}
+function closeGameModal(){$('game-modal').hidden=true;document.body.style.overflow='';}
+function renderGamePackages(gameId){
+ const rows=cache.packages.filter(p=>p.game_id===gameId);
+ $('game-packages-list').innerHTML=rows.length?rows.map(p=>'<div class="game-package-row"><div><b>'+esc(p.name)+'</b><small>'+esc(money(p.price,p.currency))+' · '+(p.is_active?'Activo':'Oculto')+'</small></div><div class="actions"><button type="button" class="btn ghost" data-edit-modal-package="'+esc(p.id)+'">Editar</button><button type="button" class="btn ghost" data-toggle-package="'+esc(p.id)+'" data-active="'+String(!!p.is_active)+'">'+(p.is_active?'Ocultar':'Activar')+'</button></div></div>').join(''):'<div class="empty">Este juego todavía no tiene paquetes.</div>';
+}
+async function uploadGameImage(file,gameId){
+ if(!file)return $('game-current-image').value||null;
+ if(!/^image\\/(png|jpeg|webp|avif)$/.test(file.type))throw new Error('Selecciona una imagen PNG, JPG, WEBP o AVIF.');
+ if(file.size>5*1024*1024)throw new Error('La imagen no puede superar los 5 MB.');
+ const ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'})[file.type];
+ const path=(gameId||crypto.randomUUID())+'/'+Date.now()+'.'+ext;
+ const {error}=await supabase.storage.from('game-images').upload(path,file,{upsert:true,contentType:file.type});
+ if(error)throw new Error('No se pudo subir la imagen a Supabase Storage: '+errText(error));
+ const {data}=supabase.storage.from('game-images').getPublicUrl(path);
+ return data.publicUrl;
 }
 function profileName(id){const p=cache.profiles.find(x=>x.id===id);return p?.display_name||p?.email||String(id||'').slice(0,8)||'—';}
 function renderOrders(){
@@ -145,28 +176,40 @@ $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-section]')
 $('security-logout').addEventListener('click',()=>$('logout').click());
 document.addEventListener('click',async e=>{
  const go=e.target.closest('[data-go]');if(go){navigate(go.dataset.go);return;}
- const c=e.target.closest('[data-edit-category]');if(c){const x=cache.categories.find(v=>v.id===c.dataset.editCategory);$('category-id').value=x.id;$('category-name').value=x.name;$('category-slug').value=x.slug;$('category-description').value=x.description||'';$('category-form-title').textContent='Editar categoría';navigate('catalog');return;}
- const g=e.target.closest('[data-edit-game]');if(g){const x=cache.games.find(v=>v.id===g.dataset.editGame);$('game-id').value=x.id;$('game-name').value=x.name;$('game-slug').value=x.slug;$('game-category').value=x.category_id||'';$('game-image').value=x.image_url||'';$('game-description').value=x.description||'';$('game-form-title').textContent='Editar juego';navigate('catalog');return;}
- const p=e.target.closest('[data-edit-package]');if(p){const x=cache.packages.find(v=>v.id===p.dataset.editPackage);$('package-id').value=x.id;$('package-game').value=x.game_id;$('package-name').value=x.name;$('package-price').value=x.price;$('package-currency').value=x.currency;$('package-description').value=x.description||'';$('package-form-title').textContent='Editar paquete';navigate('catalog');return;}
+ const g=e.target.closest('[data-edit-game]');if(g){e.preventDefault();document.querySelectorAll('.game-menu[open]').forEach(x=>x.removeAttribute('open'));openGameModal(g.dataset.editGame);return;}
+ const p=e.target.closest('[data-edit-modal-package]');if(p){const x=cache.packages.find(v=>v.id===p.dataset.editModalPackage);$('modal-package-id').value=x.id;$('modal-package-name').value=x.name;$('modal-package-price').value=x.price;$('modal-package-currency').value=x.currency||'ARS';$('modal-package-description').value=x.description||'';$('modal-package-title').textContent='Editar paquete';$('modal-package-form').scrollIntoView({behavior:'smooth',block:'center'});return;}
  const m=e.target.closest('[data-edit-method]');if(m){const x=cache.methods.find(v=>v.id===m.dataset.editMethod);$('method-id').value=x.id;$('method-name').value=x.name;$('method-code').value=x.code;$('method-instructions').value=x.instructions||'';navigate('payments');return;}
  const t=e.target.closest('[data-toggle-category],[data-toggle-game],[data-toggle-package],[data-toggle-method]');if(t){
   const mapping=[['data-toggle-category','categories','toggleCategory'],['data-toggle-game','games','toggleGame'],['data-toggle-package','packages','togglePackage'],['data-toggle-method','payment_methods','toggleMethod']];
-  const match=mapping.find(([attr])=>t.hasAttribute(attr));const [key,tableName,dataKey]=match;const rowId=t.dataset[dataKey];const wasActive=t.getAttribute(key)==='true';
+  const match=mapping.find(([attr])=>t.hasAttribute(attr));const [key,tableName,dataKey]=match;const rowId=t.dataset[dataKey];const wasActive=t.dataset.active==='true';
   const {error}=await supabase.from(tableName).update({is_active:!wasActive}).eq('id',rowId);
   if(error){status('No se pudo cambiar el estado: '+errText(error),true);return;}await audit('toggle_status',tableName,rowId,{is_active:!wasActive});await refreshAll();
  }
 });
-$('category-form').onsubmit=async e=>{e.preventDefault();await save('categories',{name:$('category-name').value.trim(),slug:$('category-slug').value.trim(),description:$('category-description').value.trim()||null},$('category-id').value||null,'save_category');e.target.reset();$('category-id').value='';$('category-form-title').textContent='Nueva categoría';};
-$('game-form').onsubmit=async e=>{e.preventDefault();await save('games',{name:$('game-name').value.trim(),slug:$('game-slug').value.trim(),category_id:$('game-category').value||null,image_url:$('game-image').value.trim()||null,description:$('game-description').value.trim()||null},$('game-id').value||null,'save_game');e.target.reset();$('game-id').value='';$('game-form-title').textContent='Nuevo juego';};
-$('package-form').onsubmit=async e=>{e.preventDefault();await save('packages',{game_id:$('package-game').value,name:$('package-name').value.trim(),price:Number($('package-price').value),currency:$('package-currency').value.trim().toUpperCase()||'ARS',description:$('package-description').value.trim()||null},$('package-id').value||null,'save_package');e.target.reset();$('package-id').value='';$('package-currency').value='ARS';$('package-form-title').textContent='Nuevo paquete';};
-$('method-form').onsubmit=async e=>{e.preventDefault();await save('payment_methods',{name:$('method-name').value.trim(),code:$('method-code').value.trim().toLowerCase(),instructions:$('method-instructions').value.trim()||null},$('method-id').value||null,'save_payment_method');e.target.reset();$('method-id').value='';};
+$('add-game').addEventListener('click',()=>openGameModal());
+$('close-game-modal').addEventListener('click',closeGameModal);$('cancel-game').addEventListener('click',closeGameModal);
+$('game-modal').addEventListener('click',e=>{if(e.target===$('game-modal'))closeGameModal();});
+$('game-name').addEventListener('input',()=>{if(!$('game-id').value)$('game-slug').value=slugify($('game-name').value);});
+$('game-image-file').addEventListener('change',()=>{const f=$('game-image-file').files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{$('game-image-preview').innerHTML='<img src="'+reader.result+'" alt="Vista previa">';};reader.readAsDataURL(f);});
+$('add-category-inline').addEventListener('click',async()=>{const name=$('new-category-name').value.trim();if(!name){status('Escribe el nombre de la categoría.',true);return;}const slug=slugify(name);const {data,error}=await supabase.from('categories').insert({name,slug}).select('*').single();if(error){status('No se pudo crear la categoría: '+errText(error),true);return;}cache.categories.push(data);$('game-category').insertAdjacentHTML('beforeend','<option value="'+esc(data.id)+'">'+esc(data.name)+'</option>');$('game-category').value=data.id;$('new-category-name').value='';status('Categoría creada.');});
+$('game-form').onsubmit=async e=>{e.preventDefault();const btn=$('save-game-btn');btn.disabled=true;btn.textContent='Guardando…';$('game-save-status').textContent='Guardando en Supabase…';try{
+ const id=$('game-id').value||null,name=$('game-name').value.trim(),slug=$('game-slug').value.trim()||slugify(name);
+ if(!name||!slug)throw new Error('El nombre del juego es obligatorio.');
+ const image=await uploadGameImage($('game-image-file').files?.[0],id);
+ const payload={name,slug,category_id:$('game-category').value||null,description:$('game-description').value.trim()||null,image_url:image};
+ const {data,error}=id?await supabase.from('games').update({...payload,updated_at:new Date().toISOString()}).eq('id',id).select('*').single():await supabase.from('games').insert(payload).select('*').single();
+ if(error)throw error;await audit(id?'update_game':'create_game','games',data.id,{name,slug,image_url:image});await refreshAll();
+ $('game-id').value=data.id;$('game-current-image').value=data.image_url||'';$('game-image-file').value='';$('game-packages-area').hidden=false;$('game-modal-title').textContent='Editar juego';$('game-modal-subtitle').textContent='Actualiza la información y administra sus paquetes.';$('game-save-status').textContent='Guardado correctamente.';$('save-game-btn').textContent='Guardar cambios';renderGamePackages(data.id);
+ }catch(err){$('game-save-status').textContent=errText(err);status('No se pudo guardar el juego: '+errText(err),true);}finally{btn.disabled=false;btn.textContent=$('game-id').value?'Guardar cambios':'Guardar juego';}};
+$('modal-package-form').onsubmit=async e=>{e.preventDefault();const gameId=$('game-id').value;if(!gameId){status('Primero guarda el juego para añadir paquetes.',true);return;}const id=$('modal-package-id').value||null,payload={game_id:gameId,name:$('modal-package-name').value.trim(),price:Number($('modal-package-price').value),currency:$('modal-package-currency').value.trim().toUpperCase()||'ARS',description:$('modal-package-description').value.trim()||null};const {error}=id?await supabase.from('packages').update({...payload,updated_at:new Date().toISOString()}).eq('id',id):await supabase.from('packages').insert(payload);if(error){status('No se pudo guardar el paquete: '+errText(error),true);return;}await audit(id?'update_package':'create_package','packages',id,payload);$('modal-package-form').reset();$('modal-package-id').value='';$('modal-package-currency').value='ARS';$('modal-package-title').textContent='Añadir paquete';await refreshAll();renderGamePackages(gameId);};
+$('cancel-modal-package').onclick=()=>{$('modal-package-form').reset();$('modal-package-id').value='';$('modal-package-currency').value='ARS';$('modal-package-title').textContent='Añadir paquete';};
 $('notification-form').onsubmit=async e=>{e.preventDefault();const payload={user_id:null,title:$('notification-title').value.trim(),message:$('notification-message').value.trim(),type:$('notification-type').value};const {error}=await supabase.from('notifications').insert(payload);if(error){status('No se pudo publicar: '+errText(error),true);return;}await audit('publish_global_notification','notifications',null,{title:payload.title,type:payload.type});e.target.reset();await refreshAll();};
 $('orders-table').addEventListener('change',async e=>{const s=e.target.closest('[data-order-status]');if(!s)return;const id=s.dataset.orderStatus,statusValue=s.value,patch={status:statusValue,updated_at:new Date().toISOString()};if(statusValue==='completed')patch.completed_at=new Date().toISOString();const {error}=await supabase.from('orders').update(patch).eq('id',id);if(error){status('No se pudo actualizar el pedido: '+errText(error),true);return;}await audit('update_order_status','orders',id,{status:statusValue});await refreshAll();});
 $('category-cancel').onclick=()=>{$('category-form').reset();$('category-id').value='';$('category-form-title').textContent='Nueva categoría';};
 $('game-cancel').onclick=()=>{$('game-form').reset();$('game-id').value='';$('game-form-title').textContent='Nuevo juego';};
 $('package-cancel').onclick=()=>{$('package-form').reset();$('package-id').value='';$('package-currency').value='ARS';$('package-form-title').textContent='Nuevo paquete';};
 $('method-cancel').onclick=()=>{$('method-form').reset();$('method-id').value='';};
-for(const id of ['orders-search','orders-filter','deposits-search','deposits-filter','payments-search','payments-filter','customers-search','wallets-search','games-search','packages-search'])$(id).addEventListener('input',()=>{if(id.startsWith('orders'))renderOrders();else if(id.startsWith('deposits'))renderDeposits();else if(id.startsWith('payments'))renderPayments();else if(id.startsWith('customers'))renderCustomers();else if(id.startsWith('wallets'))renderWallets();else renderCatalog();});
+for(const id of ['orders-search','orders-filter','deposits-search','deposits-filter','payments-search','payments-filter','customers-search','wallets-search','games-search'])$(id).addEventListener('input',()=>{if(id.startsWith('orders'))renderOrders();else if(id.startsWith('deposits'))renderDeposits();else if(id.startsWith('payments'))renderPayments();else if(id.startsWith('customers'))renderCustomers();else if(id.startsWith('wallets'))renderWallets();else renderCatalog();});
 $('orders-filter').addEventListener('change',renderOrders);$('deposits-filter').addEventListener('change',renderDeposits);$('payments-filter').addEventListener('change',renderPayments);
 supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){sessionStorage.removeItem(ADMIN_GATE);adminUser=null;showApp(false);closeMenu();}});
 await guard();
