@@ -13,63 +13,100 @@ async function loadGames(){ $('game-grid').innerHTML='<p class="info-note">Carga
 function setAuthMode(mode){
  const signup=mode==='signup';
  $('auth-title').textContent=signup?'Crea tu cuenta':'Bienvenido de nuevo';
- $('auth-subtitle').textContent=signup?'Regístrate para empezar a recargar tus juegos.':'Inicia sesión para continuar en ARIES SHOP.';
- $('auth-signin').classList.toggle('active',!signup);
- $('auth-signup').classList.toggle('active',signup);
+ $('auth-subtitle').textContent=signup?'Crea tu cuenta y empieza a recargar tus juegos favoritos.':'Entra y recarga tus juegos favoritos';
+ $('auth-name-box').hidden=!signup;
  $('auth-submit').textContent=signup?'Crear cuenta':'Iniciar sesión';
- $('auth-switch-note').textContent=signup?'¿Ya tienes una cuenta?':'¿Todavía no tienes cuenta?';
- $('auth-switch-action').textContent=signup?'Inicia sesión':'Regístrate';
+ $('auth-switch-note').textContent=signup?'¿Ya tienes cuenta?':'¿No tienes cuenta?';
+ $('auth-switch-action').textContent=signup?'Iniciar sesión':'Crear cuenta';
  $('auth-password').autocomplete=signup?'new-password':'current-password';
- $('auth-message').textContent='';
- $('auth-email').setAttribute('autocomplete','email');
+ $('auth-message').textContent=signup?'Usa una contraseña de al menos 6 caracteres.':'';
+ $('auth-message').className='auth-message';
+ $('auth-eye').classList.remove('is-visible');$('auth-password').type='password';
+ window.__ariesAuthAnim?.reset();
 }
 function authDialog(){
  if($('aries-auth-dialog'))return;
- const d=document.createElement('dialog');
- d.id='aries-auth-dialog'; d.className='aries-auth-dialog';
+ const d=document.createElement('dialog');d.id='aries-auth-dialog';d.className='aries-auth-dialog';
  d.innerHTML=`<section class="aries-auth-card" aria-labelledby="auth-title">
  <button type="button" class="auth-close" id="auth-close" aria-label="Cerrar">×</button>
  <div class="auth-brand"><img src="img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt="ARIES SHOP"></div>
- <div class="auth-heading"><h2 id="auth-title">Bienvenido de nuevo</h2><p id="auth-subtitle">Inicia sesión para continuar en ARIES SHOP.</p></div>
- <div class="auth-tabs" role="tablist" aria-label="Tipo de acceso"><button type="button" id="auth-signin" class="active" role="tab">Iniciar sesión</button><button type="button" id="auth-signup" role="tab">Crear cuenta</button></div>
+ <div class="auth-heading"><h2 id="auth-title">Bienvenido de nuevo</h2><p id="auth-subtitle">Entra y recarga tus juegos favoritos</p></div>
  <form id="auth-form" novalidate>
- <label class="auth-field"><span>Correo electrónico</span><input id="auth-email" type="email" placeholder="tu@correo.com" autocomplete="email" required></label>
- <label class="auth-field"><span>Contraseña</span><span class="auth-password-wrap"><input id="auth-password" type="password" placeholder="Mínimo 6 caracteres" minlength="6" autocomplete="current-password" required><button type="button" id="auth-eye" aria-label="Mostrar contraseña" title="Mostrar contraseña"><svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg></button></span></label>
+ <label class="auth-field" id="auth-name-box" hidden><span>Nombre</span><input id="auth-name" type="text" autocomplete="name" placeholder="Tu nombre" maxlength="80"></label>
+ <label class="auth-field"><span>Correo</span><input id="auth-email" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="email" required></label>
+ <label class="auth-field"><span>Contraseña</span><span class="auth-password-wrap" id="auth-field"><input id="auth-password" type="password" placeholder="Tu contraseña" minlength="6" maxlength="64" autocomplete="current-password" required><button type="button" id="auth-eye" aria-label="Mostrar contraseña" title="Mostrar contraseña"><svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg><svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg></button></span></label>
  <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
  <button type="submit" class="btn-primary auth-submit" id="auth-submit">Iniciar sesión</button>
  </form>
- <div class="auth-divider"><span>o continúa con</span></div>
+ <div class="auth-divider"><span>o</span></div>
  <button type="button" class="auth-google" id="auth-google"><svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.72 5.99c4.5-4.16 7.06-10.29 7.06-17.64Z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.98-6.19Z"/><path fill="#34A853" d="M24 48c6.47 0 11.91-2.13 15.88-5.81l-7.72-5.99c-2.14 1.45-4.88 2.3-8.16 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg> Continuar con Google</button>
- <p class="auth-switch"><span id="auth-switch-note">¿Todavía no tienes cuenta?</span> <button type="button" id="auth-switch-action">Regístrate</button></p>
+ <p class="auth-switch"><span id="auth-switch-note">¿No tienes cuenta?</span> <button type="button" id="auth-switch-action">Crear cuenta</button></p>
  <p class="auth-legal">Tu cuenta y tus datos están protegidos por ARIES SHOP.</p>
+ <svg id="auth-fx" class="auth-fx" aria-hidden="true"></svg>
+ <div id="auth-welcome" class="auth-welcome" hidden><img src="img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt=""><h2>¡Bienvenido!</h2><p>Tu sesión está lista.</p></div>
  </section>`;
  document.body.append(d);
  $('auth-close').onclick=()=>d.close();
- $('auth-signin').onclick=()=>setAuthMode('signin');
- $('auth-signup').onclick=()=>setAuthMode('signup');
- $('auth-switch-action').onclick=()=>setAuthMode($('auth-signup').classList.contains('active')?'signin':'signup');
- $('auth-eye').onclick=()=>{const p=$('auth-password'),show=p.type==='password';p.type=show?'text':'password';$('auth-eye').setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');$('auth-eye').classList.toggle('is-visible',show);$('auth-eye').setAttribute('title',show?'Ocultar contraseña':'Mostrar contraseña');};
- $('auth-form').addEventListener('submit',async e=>{e.preventDefault();await auth($('auth-signup').classList.contains('active'));});
+ $('auth-switch-action').onclick=()=>setAuthMode($('auth-name-box').hidden?'signup':'signin');
+ $('auth-eye').onclick=()=>{const p=$('auth-password'),show=p.type==='password';p.type=show?'text':'password';$('auth-eye').setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');$('auth-eye').classList.toggle('is-visible',show);};
+ $('auth-form').addEventListener('submit',async e=>{e.preventDefault();await auth(!$('auth-name-box').hidden);});
  $('auth-google').onclick=authGoogle;
- setAuthMode('signin');
+ $('auth-password').addEventListener('input',()=>window.__ariesAuthAnim?.typing($('auth-password').value));
+ window.__ariesAuthAnim=initAuthAnimation(d);setAuthMode('signin');
+}
+function initAuthAnimation(dialog){
+ const svg=$('auth-fx'),field=$('auth-field'),pass=$('auth-password'),card=dialog.querySelector('.aries-auth-card'),NS='http://www.w3.org/2000/svg';
+ const line=document.createElementNS(NS,'path');line.setAttribute('fill','none');line.setAttribute('stroke-width','2');line.setAttribute('stroke-linecap','round');svg.append(line);
+ const dots=document.createElementNS(NS,'g');svg.append(dots);
+ const check=document.createElementNS(NS,'g');check.setAttribute('opacity','0');check.innerHTML='<circle r="12" fill="#00c853"/><path d="M-5 0l3.5 3.5L5-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';svg.append(check);
+ let sag=0,velocity=0,mode='typing',successAt=0,shake=0;
+ function frame(now){
+  if(!dialog.isConnected)return;
+  const cr=card.getBoundingClientRect(),fr=field.getBoundingClientRect(),x=fr.left-cr.left+8,y=fr.bottom-cr.top-2,w=Math.max(20,fr.width-16),n=pass.value.length;
+  svg.setAttribute('viewBox','0 0 '+card.clientWidth+' '+card.clientHeight);
+  const strong=n>=8,target=mode==='typing'&&n&&!strong?Math.min(14,2+n*1.3):0;
+  velocity+=(target-sag)*.14;velocity*=.78;sag+=velocity;
+  const wobble=shake?Math.sin(now/20)*shake:0;shake*=.88;
+  if(mode==='typing'||mode==='sending'){
+   line.setAttribute('d','M'+x+' '+y+' Q'+(x+w/2+wobble)+' '+(y+sag*1.8)+' '+(x+w)+' '+y);
+   line.setAttribute('stroke',mode==='sending'?'#1687ff':!n?'rgba(91,166,255,.38)':strong?'#00c853':'#ff7043');
+   const count=pass.type==='password'?n:0;
+   while(dots.childNodes.length<count){const p=document.createElementNS(NS,'circle');p.setAttribute('r','3.2');p.setAttribute('fill','#fff');dots.append(p)}
+   while(dots.childNodes.length>count)dots.removeChild(dots.lastChild);
+   Array.from(dots.childNodes).forEach((p,i)=>{const px=x+16+i*Math.min(11,(w-32)/Math.max(count,1));const t=(px-x)/w;p.setAttribute('cx',px);p.setAttribute('cy',y+sag*3.6*t*(1-t)-8)});
+   check.setAttribute('opacity','0');
+  }else if(mode==='success'){
+   const k=Math.min(1,(now-successAt)/650),ease=k*k*(3-2*k),cx=x+w/2,cy=y-8;
+   line.setAttribute('d','M'+x+' '+y+' Q'+(x+w/2)+' '+(y+sag*1.8)+' '+(x+w)+' '+y);line.setAttribute('stroke','#00c853');
+   Array.from(dots.childNodes).forEach((p,i)=>{const from=x+16+i*9,px=from+(cx-from)*ease;p.setAttribute('cx',px);p.setAttribute('cy',y-8)});
+   const pop=Math.min(1,Math.max(0,(now-successAt-400)/260));check.setAttribute('opacity',pop);check.setAttribute('transform','translate('+cx+' '+cy+') scale('+(0.5+pop*.5)+')');
+  }else if(mode==='error'){
+   line.setAttribute('d','M'+x+' '+y+' Q'+(x+w/2+wobble*1.6)+' '+(y+Math.max(8,sag*2+8))+' '+(x+w)+' '+y);line.setAttribute('stroke','#ff3d00');check.setAttribute('opacity','0');
+  }
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+ return {typing(){mode='typing';check.setAttribute('opacity','0')},sending(){mode='sending'},success(){mode='success';successAt=performance.now()},error(){mode='error';shake=12;setTimeout(()=>mode='typing',950)},reset(){mode='typing';sag=0;velocity=0;shake=0;check.setAttribute('opacity','0')}};
 }
 async function auth(signup){
- const email=$('auth-email').value.trim(),password=$('auth-password').value,m=$('auth-message'),submit=$('auth-submit');
- if(!email||!password){m.textContent='Introduce tu correo y contraseña.';m.className='auth-message error';return;}
- if(password.length<6){m.textContent='La contraseña debe tener al menos 6 caracteres.';m.className='auth-message error';return;}
- submit.disabled=true;submit.textContent=signup?'Creando cuenta…':'Entrando…';m.textContent='Conectando con Supabase…';m.className='auth-message';
+ const email=$('auth-email').value.trim(),password=$('auth-password').value,m=$('auth-message'),submit=$('auth-submit'),name=$('auth-name')?.value.trim()||'';
+ if(!/^\S+@\S+\.\S+$/.test(email)){m.textContent='Escribe un correo válido.';m.className='auth-message error';return}
+ if(password.length<6){m.textContent='La contraseña debe tener al menos 6 caracteres.';m.className='auth-message error';return}
+ if(signup&&!name){m.textContent='Escribe tu nombre.';m.className='auth-message error';return}
+ submit.disabled=true;$('auth-google').disabled=true;submit.innerHTML='<span class="auth-spinner"></span>'+(signup?'Creando cuenta…':'Entrando…');m.textContent='Comprobando tus datos con Supabase…';m.className='auth-message';window.__ariesAuthAnim?.sending();
  try{
-  const result=signup?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});
+  const result=signup?await supabase.auth.signUp({email,password,options:{data:{full_name:name}}}):await supabase.auth.signInWithPassword({email,password});
   if(result.error)throw result.error;
-  if(signup&&!result.data.session){m.textContent='La cuenta se creó, pero Supabase no devolvió una sesión. Revisa que la confirmación de correo siga desactivada.';m.className='auth-message error';return;}
-  $('aries-auth-dialog').close();toast(signup?'Cuenta creada correctamente.':'Sesión iniciada.');await updateSession();
- }catch(error){m.textContent=error.message||'No se pudo completar el acceso.';m.className='auth-message error';}
- finally{submit.disabled=false;submit.textContent=$('auth-signup').classList.contains('active')?'Crear cuenta':'Iniciar sesión';}
+  if(signup&&!result.data.session){m.textContent='Cuenta creada. Revisa tu correo para confirmar la dirección antes de iniciar sesión.';m.className='auth-message';window.__ariesAuthAnim?.error();return}
+  m.textContent='';window.__ariesAuthAnim?.success();$('auth-welcome').hidden=false;$('auth-welcome').classList.add('show');await updateSession();
+  setTimeout(()=>{$('aries-auth-dialog')?.close();$('auth-welcome').hidden=true;$('auth-welcome').classList.remove('show');toast(signup?'Cuenta creada correctamente.':'Sesión iniciada.')},1500);
+ }catch(error){m.textContent=error.message||'No se pudo completar el acceso.';m.className='auth-message error';window.__ariesAuthAnim?.error()}
+ finally{submit.disabled=false;$('auth-google').disabled=false;submit.textContent=$('auth-name-box').hidden?'Iniciar sesión':'Crear cuenta'}
 }
 async function authGoogle(){
- const b=$('auth-google'),m=$('auth-message');b.disabled=true;m.textContent='Conectando con Google…';m.className='auth-message';
- const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});
- if(error){m.textContent=error.message;m.className='auth-message error';b.disabled=false;}
+ const b=$('auth-google'),m=$('auth-message');b.disabled=true;m.textContent='Abriendo acceso seguro de Google…';m.className='auth-message';
+ try{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error}
+ catch(error){m.textContent=error.message||'No se pudo conectar con Google.';m.className='auth-message error';b.disabled=false}
 }
 async function updateSession(){const {data}=await supabase.auth.getUser(); const user=data.user; const b=$('login-button'),lo=$('logout-button'); if(b){b.textContent=user?'Mi cuenta':'Iniciar sesión o registrarse';} if(lo)lo.hidden=!user; if($('profile-username'))$('profile-username').textContent=user?.user_metadata?.full_name||user?.email||'Invitado'; if($('profile-email')){$('profile-email').textContent=user?.email||'';$('profile-email').hidden=!user;} }
 async function openGame(id){const g=games.find(x=>x.id===id); if(!g)return; activeGame=g; $('game-title-display').textContent=g.name; const img=$('game-hero-image'); img.hidden=!g.image_url; if(g.image_url)img.src=g.image_url; $('package-grid').innerHTML='<p class="info-note">Cargando paquetes…</p>'; $('package-options').hidden=false; showView('juego-detalle'); const {data,error}=await supabase.from('packages').select('id,name,description,price,currency').eq('game_id',id).eq('is_active',true).order('sort_order'); if(error){$('package-grid').textContent='No se pudieron cargar los paquetes.';return;} activePackages=data||[]; $('package-grid').innerHTML=activePackages.length?activePackages.map(p=>`<article class="card gx-panel"><h3>${esc(p.name)}</h3><p>${esc(p.description||'')}</p><strong>${money(p.price,p.currency)}</strong><p class="info-note">La compra estará disponible cuando terminemos de configurar el pago seguro.</p></article>`).join(''):'<p class="info-note">Este juego todavía no tiene paquetes activos.</p>'; }
