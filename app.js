@@ -5,7 +5,18 @@ const money = (n, c='ARS') => new Intl.NumberFormat('es-AR',{style:'currency',cu
 const toast = (msg, bad=false) => { const t=$('toast'); if(!t){alert(msg);return;} $('toast-message').textContent=msg; t.className='show '+(bad?'toast-error':'toast-success'); setTimeout(()=>t.className='',3200); };
 let games=[], activeGame=null, activePackages=[];
 
-function showView(name){ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); const el=$('view-'+name); if(el)el.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+function showView(name){
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+ const el=$('view-'+name);if(el)el.classList.add('active');
+ const nav=$('.bottom-nav');
+ const navIndex={inicio:0,ordenes:1,wallet:2,perfil:3}[name];
+ if(nav&&navIndex!==undefined){
+  nav.querySelectorAll('.nav-item').forEach((item,index)=>item.classList.toggle('active',index===navIndex));
+  nav.style.setProperty('--nav-i',String(navIndex));
+  nav.classList.add('has-active');
+ }
+ window.scrollTo({top:0,behavior:'smooth'});
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderGames(){ const q=($('search-input')?.value||'').toLowerCase(); const list=games.filter(g=>g.name.toLowerCase().includes(q)); $('game-count').innerHTML=`<b>${list.length}</b>`; $('game-grid').innerHTML=list.length?list.map(g=>`<button class="game-card" type="button" data-game="${g.id}"><span class="game-card-image">${g.image_url?`<img src="${esc(g.image_url)}" alt="${esc(g.name)}">`:'<span class="game-placeholder">🎮</span>'}</span><span class="game-card-name">${esc(g.name)}</span></button>`).join(''):'<p class="info-note">Todavía no hay juegos publicados.</p>'; }
 async function loadGames(){ $('game-grid').innerHTML='<p class="info-note">Cargando juegos…</p>'; const {data,error}=await supabase.from('games').select('id,name,description,image_url,is_featured,sort_order').eq('is_active',true).order('sort_order'); if(error){$('game-grid').innerHTML='<p class="info-note">No se pudo cargar el catálogo. Revisa las políticas RLS y la conexión de Supabase.</p>'; console.error(error);return;} games=data||[]; renderGames(); }
@@ -131,18 +142,47 @@ async function updateSession(){
   if($('profile-role')){$('profile-role').textContent='Cliente';$('profile-role').classList.remove('ax-tag-admin');}
   if($('profile-status'))$('profile-status').textContent='Sin sesión';
  }
- if($('profile-username'))$('profile-username').textContent=user?.user_metadata?.full_name||user?.email||'Invitado';
+ if($('profile-username'))$('profile-username').textContent=user?(user.user_metadata?.full_name||user.email||'Mi cuenta'):'Inicia sesión';
  if($('profile-email')){$('profile-email').textContent=user?.email||'';$('profile-email').hidden=!user;}
  return user;
 }
 async function openGame(id){const g=games.find(x=>x.id===id); if(!g)return; activeGame=g; $('game-title-display').textContent=g.name; const img=$('game-hero-image'); img.hidden=!g.image_url; if(g.image_url)img.src=g.image_url; $('package-grid').innerHTML='<p class="info-note">Cargando paquetes…</p>'; $('package-options').hidden=false; showView('juego-detalle'); const {data,error}=await supabase.from('packages').select('id,name,description,price,currency').eq('game_id',id).eq('is_active',true).order('sort_order'); if(error){$('package-grid').textContent='No se pudieron cargar los paquetes.';return;} activePackages=data||[]; $('package-grid').innerHTML=activePackages.length?activePackages.map(p=>`<article class="card gx-panel"><h3>${esc(p.name)}</h3><p>${esc(p.description||'')}</p><strong>${money(p.price,p.currency)}</strong><p class="info-note">La compra estará disponible cuando terminemos de configurar el pago seguro.</p></article>`).join(''):'<p class="info-note">Este juego todavía no tiene paquetes activos.</p>'; }
 
-document.addEventListener('click',async e=>{const game=e.target.closest('[data-game]');if(game){openGame(game.dataset.game);return;} const act=e.target.closest('[data-action]')?.dataset.action; if(!act)return; if(act==='home')showView('inicio'); if(act==='profile')showView('perfil'); if(act==='orders')showView('ordenes'); if(act==='wallet')showView('wallet'); if(act==='cart'){toast('El carrito y el checkout se habilitarán al implementar las funciones seguras.',true);} if(act==='login'){authDialog();$('aries-auth-dialog').showModal();} if(act==='logout'){await supabase.auth.signOut();updateSession();toast('Sesión cerrada.');} });
+document.addEventListener('click',async e=>{
+ const game=e.target.closest('[data-game]');if(game){openGame(game.dataset.game);return;}
+ const act=e.target.closest('[data-action]')?.dataset.action;if(!act)return;
+ if(act==='home')showView('inicio');
+ if(act==='profile')showView('perfil');
+ if(act==='orders')showView('ordenes');
+ if(act==='wallet')showView('wallet');
+ if(act==='cart')toast('El carrito y el checkout se habilitarán al implementar las funciones seguras.',true);
+ if(act==='login'){authDialog();$('aries-auth-dialog').showModal();}
+ if(act==='logout'){
+  const button=$('logout-button');if(button)button.disabled=true;
+  try{
+   const {error}=await supabase.auth.signOut();if(error)throw error;
+   await updateSession();
+   window.__ariesRequireLogin=true;
+   authDialog();$('auth-close').hidden=true;
+   const dlg=$('aries-auth-dialog');if(dlg&&!dlg.open)dlg.showModal();
+   toast('Sesión cerrada correctamente.');
+  }catch(error){toast(error.message||'No se pudo cerrar la sesión.',true);}
+  finally{if(button)button.disabled=false;}
+ }
+});
 $('search-input')?.addEventListener('input',renderGames);
 $('login-button')?.addEventListener('click',()=>{authDialog();$('aries-auth-dialog').showModal();});
-$('logout-button')?.addEventListener('click',async()=>{await supabase.auth.signOut();updateSession();});
+
 $('game-grid')?.addEventListener('click',()=>{});
-supabase.auth.onAuthStateChange(async(event,session)=>{const user=await updateSession();const dlg=$('aries-auth-dialog');if(user&&session?.user){window.__ariesRequireLogin=false;if(dlg?.open)dlg.close();}else if(event==='SIGNED_OUT'){window.__ariesRequireLogin=true;authDialog();$('auth-close').hidden=true;if(!dlg?.open)$('aries-auth-dialog').showModal();}});
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_OUT'){
+  window.__ariesRequireLogin=true;
+  setTimeout(()=>{updateSession();authDialog();$('auth-close').hidden=true;const dlg=$('aries-auth-dialog');if(dlg&&!dlg.open)dlg.showModal();},0);
+ }else if(session?.user){
+  window.__ariesRequireLogin=false;
+  setTimeout(()=>{updateSession();const dlg=$('aries-auth-dialog');if(dlg?.open)dlg.close();},0);
+ }
+});
 /* Cargar el catálogo en paralelo mientras se resuelve la sesión.
    La capa inicial del CSS mantiene la tienda completamente cubierta hasta aquí. */
 /* Mostrar el formulario de acceso inmediatamente: no esperar a la red para pintar el login. */
