@@ -100,7 +100,7 @@ async function auth(signup){
   if(result.error)throw result.error;
   if(signup&&!result.data.session){m.textContent='Cuenta creada. Revisa tu correo para confirmar la dirección antes de iniciar sesión.';m.className='auth-message';window.__ariesAuthAnim?.error();return}
   m.textContent='';window.__ariesAuthAnim?.success();$('auth-welcome').hidden=false;$('auth-welcome').classList.add('show');await updateSession();
-  setTimeout(()=>{$('aries-auth-dialog')?.close();$('auth-welcome').hidden=true;$('auth-welcome').classList.remove('show');toast(signup?'Cuenta creada correctamente.':'Sesión iniciada.')},1500);
+  setTimeout(()=>{$('aries-auth-dialog')?.close();$('auth-welcome').hidden=true;$('auth-welcome').classList.remove('show');if(window.__ariesIsAdmin){window.location.href='./admin.html';return;}toast(signup?'Cuenta creada correctamente.':'Sesión iniciada.')},1500);
  }catch(error){m.textContent=error.message||'No se pudo completar el acceso.';m.className='auth-message error';window.__ariesAuthAnim?.error()}
  finally{submit.disabled=false;$('auth-google').disabled=false;submit.textContent=$('auth-name-box').hidden?'Iniciar sesión':'Crear cuenta'}
 }
@@ -109,7 +109,29 @@ async function authGoogle(){
  try{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error}
  catch(error){m.textContent=error.message||'No se pudo conectar con Google.';m.className='auth-message error';b.disabled=false}
 }
-async function updateSession(){const {data,error}=await supabase.auth.getUser();const user=error?null:data.user;const b=$('login-button'),lo=$('logout-button');if(b)b.textContent=user?'Mi cuenta':'Iniciar sesión o registrarse';if(lo)lo.hidden=!user;if($('profile-username'))$('profile-username').textContent=user?.user_metadata?.full_name||user?.email||'Invitado';if($('profile-email')){$('profile-email').textContent=user?.email||'';$('profile-email').hidden=!user;}return user;}
+async function updateSession(){
+ const {data,error}=await supabase.auth.getUser();
+ const user=error?null:data.user;
+ const loginButton=$('login-button'),logoutButton=$('logout-button');
+ window.__ariesIsAdmin=false;
+ if(user){
+  const {data:profile,error:profileError}=await supabase.from('profiles').select('role,email,display_name').eq('id',user.id).maybeSingle();
+  if(!profileError&&profile?.role==='admin')window.__ariesIsAdmin=true;
+  if(profileError)console.warn('No se pudo consultar el rol del perfil en Supabase:',profileError.message);
+  if(loginButton)loginButton.hidden=true;
+  if(logoutButton)logoutButton.hidden=false;
+  if($('profile-role')){$('profile-role').textContent=window.__ariesIsAdmin?'Administrador':'Cliente';$('profile-role').classList.toggle('ax-tag-admin',window.__ariesIsAdmin);}
+  if($('profile-status'))$('profile-status').textContent='Sesión activa';
+ }else{
+  if(loginButton){loginButton.hidden=false;loginButton.textContent='Iniciar sesión o registrarse';}
+  if(logoutButton)logoutButton.hidden=true;
+  if($('profile-role')){$('profile-role').textContent='Cliente';$('profile-role').classList.remove('ax-tag-admin');}
+  if($('profile-status'))$('profile-status').textContent='Sin sesión';
+ }
+ if($('profile-username'))$('profile-username').textContent=user?.user_metadata?.full_name||user?.email||'Invitado';
+ if($('profile-email')){$('profile-email').textContent=user?.email||'';$('profile-email').hidden=!user;}
+ return user;
+}
 async function openGame(id){const g=games.find(x=>x.id===id); if(!g)return; activeGame=g; $('game-title-display').textContent=g.name; const img=$('game-hero-image'); img.hidden=!g.image_url; if(g.image_url)img.src=g.image_url; $('package-grid').innerHTML='<p class="info-note">Cargando paquetes…</p>'; $('package-options').hidden=false; showView('juego-detalle'); const {data,error}=await supabase.from('packages').select('id,name,description,price,currency').eq('game_id',id).eq('is_active',true).order('sort_order'); if(error){$('package-grid').textContent='No se pudieron cargar los paquetes.';return;} activePackages=data||[]; $('package-grid').innerHTML=activePackages.length?activePackages.map(p=>`<article class="card gx-panel"><h3>${esc(p.name)}</h3><p>${esc(p.description||'')}</p><strong>${money(p.price,p.currency)}</strong><p class="info-note">La compra estará disponible cuando terminemos de configurar el pago seguro.</p></article>`).join(''):'<p class="info-note">Este juego todavía no tiene paquetes activos.</p>'; }
 
 document.addEventListener('click',async e=>{const game=e.target.closest('[data-game]');if(game){openGame(game.dataset.game);return;} const act=e.target.closest('[data-action]')?.dataset.action; if(!act)return; if(act==='home')showView('inicio'); if(act==='profile')showView('perfil'); if(act==='orders')showView('ordenes'); if(act==='wallet')showView('wallet'); if(act==='cart'){toast('El carrito y el checkout se habilitarán al implementar las funciones seguras.',true);} if(act==='login'){authDialog();$('aries-auth-dialog').showModal();} if(act==='logout'){await supabase.auth.signOut();updateSession();toast('Sesión cerrada.');} });
@@ -117,7 +139,7 @@ $('search-input')?.addEventListener('input',renderGames);
 $('login-button')?.addEventListener('click',()=>{authDialog();$('aries-auth-dialog').showModal();});
 $('logout-button')?.addEventListener('click',async()=>{await supabase.auth.signOut();updateSession();});
 $('game-grid')?.addEventListener('click',()=>{});
-supabase.auth.onAuthStateChange(async(event,session)=>{await updateSession();const dlg=$('aries-auth-dialog');if(session?.user){window.__ariesRequireLogin=false;if(dlg?.open)dlg.close();}else if(event==='SIGNED_OUT'){window.__ariesRequireLogin=true;authDialog();$('auth-close').hidden=true;if(!dlg?.open)$('aries-auth-dialog').showModal();}});
+supabase.auth.onAuthStateChange(async(event,session)=>{const user=await updateSession();const dlg=$('aries-auth-dialog');if(session?.user){window.__ariesRequireLogin=false;if(dlg?.open)dlg.close();if(window.__ariesIsAdmin&&event!=='INITIAL_SESSION')window.location.href='./admin.html';}else if(event==='SIGNED_OUT'){window.__ariesRequireLogin=true;authDialog();$('auth-close').hidden=true;if(!dlg?.open)$('aries-auth-dialog').showModal();}});
 /* Cargar el catálogo en paralelo mientras se resuelve la sesión.
    La capa inicial del CSS mantiene la tienda completamente cubierta hasta aquí. */
 const productsLoading=loadGames();
@@ -129,6 +151,7 @@ if(!initialUser){
  $('aries-auth-dialog').showModal();
 }else{
  window.__ariesRequireLogin=false;
+ if(window.__ariesIsAdmin){window.location.replace('./admin.html');}
 }
 document.body.classList.add('aries-auth-ready');
 await productsLoading;
