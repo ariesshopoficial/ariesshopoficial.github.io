@@ -135,9 +135,10 @@ document.addEventListener('click',async e=>{
  const p=e.target.closest('[data-edit-package]');if(p){const x=cache.packages.find(v=>v.id===p.dataset.editPackage);$('package-id').value=x.id;$('package-game').value=x.game_id;$('package-name').value=x.name;$('package-price').value=x.price;$('package-currency').value=x.currency;$('package-description').value=x.description||'';$('package-form-title').textContent='Editar paquete';navigate('catalog');return;}
  const m=e.target.closest('[data-edit-method]');if(m){const x=cache.methods.find(v=>v.id===m.dataset.editMethod);$('method-id').value=x.id;$('method-name').value=x.name;$('method-code').value=x.code;$('method-instructions').value=x.instructions||'';navigate('payments');return;}
  const t=e.target.closest('[data-toggle-category],[data-toggle-game],[data-toggle-package],[data-toggle-method]');if(t){
-  const [key,id]=[['data-toggle-category','categories'],['data-toggle-game','games'],['data-toggle-package','packages'],['data-toggle-method','payment_methods']].find(([attr])=>t.hasAttribute(attr));
-  const attr=t.getAttribute(key);const {error}=await supabase.from(id).update({is_active:attr!=='true'}).eq('id',t.getAttribute(key).replace('','')?t.dataset[key.replace('data-','').replaceAll('-','')]:null);
-  if(error){status('No se pudo cambiar el estado: '+errText(error),true);return;}await audit('toggle_status',id,t.getAttribute(key),{is_active:attr!=='true'});await refreshAll();
+  const mapping=[['data-toggle-category','categories','toggleCategory'],['data-toggle-game','games','toggleGame'],['data-toggle-package','packages','togglePackage'],['data-toggle-method','payment_methods','toggleMethod']];
+  const match=mapping.find(([attr])=>t.hasAttribute(attr));const [key,tableName,dataKey]=match;const rowId=t.dataset[dataKey];const wasActive=t.getAttribute(key)==='true';
+  const {error}=await supabase.from(tableName).update({is_active:!wasActive}).eq('id',rowId);
+  if(error){status('No se pudo cambiar el estado: '+errText(error),true);return;}await audit('toggle_status',tableName,rowId,{is_active:!wasActive});await refreshAll();
  }
 });
 $('category-form').onsubmit=async e=>{e.preventDefault();await save('categories',{name:$('category-name').value.trim(),slug:$('category-slug').value.trim(),description:$('category-description').value.trim()||null},$('category-id').value||null,'save_category');e.target.reset();$('category-id').value='';$('category-form-title').textContent='Nueva categoría';};
