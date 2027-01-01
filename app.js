@@ -118,7 +118,6 @@ $('login-button')?.addEventListener('click',()=>{authDialog();$('aries-auth-dial
 $('logout-button')?.addEventListener('click',async()=>{await supabase.auth.signOut();updateSession();});
 $('game-grid')?.addEventListener('click',()=>{});
 supabase.auth.onAuthStateChange(async(event,session)=>{await updateSession();const dlg=$('aries-auth-dialog');if(session?.user){window.__ariesRequireLogin=false;if(dlg?.open)dlg.close();}else if(event==='SIGNED_OUT'){window.__ariesRequireLogin=true;authDialog();$('auth-close').hidden=true;if(!dlg?.open)$('aries-auth-dialog').showModal();}});
-await loadGames();
 const initialUser=await updateSession();
 if(!initialUser){
  window.__ariesRequireLogin=true;
@@ -128,3 +127,4 @@ if(!initialUser){
 }else{
  window.__ariesRequireLogin=false;
 }
+await loadGames();
