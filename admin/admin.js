@@ -117,12 +117,14 @@ function renderSettings(){
 function renderAudit(){
  $('audit-table').innerHTML=table(['Acción','Tabla','Registro','Fecha','Detalles'],cache.audit.map(a=>'<tr><td>'+esc(a.action)+'</td><td>'+esc(a.target_table||'—')+'</td><td>'+esc(a.target_id||'—')+'</td><td>'+date(a.created_at)+'</td><td>'+esc(JSON.stringify(a.details||{}))+'</td></tr>'));
 }
+const sectionLabels={dashboard:'Dashboard',catalog:'Juegos y productos',orders:'Pedidos',recharges:'Recargas',deposits:'Depósitos',customers:'Clientes',wallets:'Billeteras',payments:'Pagos',methods:'Métodos de pago',notifications:'Notificaciones',statistics:'Estadísticas',settings:'Configuración',audit:'Actividad',security:'Seguridad'};
 function navigate(name){
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='section-'+name));
- const chosenTitle=window.__ariesNavTitle||labels[name];document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.section===name&&(x.dataset.titleOverride||labels[name])===chosenTitle));
- const labels={dashboard:'Dashboard',catalog:'Juegos y productos',orders:'Pedidos',recharges:'Recargas',deposits:'Depósitos',customers:'Clientes',wallets:'Billeteras',payments:'Pagos',methods:'Métodos de pago',notifications:'Notificaciones',statistics:'Estadísticas',settings:'Configuración',audit:'Actividad',security:'Seguridad'};
- $('page-title').textContent=window.__ariesNavTitle||labels[name]||'Administración';window.__ariesNavTitle=null;closeMenu();
+ const chosenTitle=window.__ariesNavTitle||sectionLabels[name];
+ document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.section===name&&(x.dataset.titleOverride||sectionLabels[name])===chosenTitle));
+ $('page-title').textContent=chosenTitle||'Administración';window.__ariesNavTitle=null;closeMenu();
 }
+
 async function save(tableName,payload,id,action){
  const q=id?supabase.from(tableName).update(payload).eq('id',id):supabase.from(tableName).insert(payload);
  const {error}=await q;if(error){status('No se pudo guardar: '+errText(error),true);return false;}
