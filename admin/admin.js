@@ -8,7 +8,7 @@ const stateLabel = s => ({pending:'Pendiente',processing:'En proceso',completed:
 const pill = s => '<span class="pill '+(['completed','approved'].includes(s)?'green':['pending','processing'].includes(s)?'amber':['rejected','cancelled'].includes(s)?'red':'')+'">'+esc(stateLabel(s))+'</span>';
 const table = (headers, rows) => rows.length ? '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>' : '<div class="empty">No hay registros para mostrar.</div>';
 const errText = e => e?.message || String(e || 'Error desconocido');
-let adminUser=null, cache={categories:[],games:[],packages:[],orders:[],deposits:[],profiles:[],wallets:[],methods:[],notifications:[],settings:[],audit:[]};
+let adminUser=null, cache={categories:[],games:[],packages:[],orders:[],deposits:[],profiles:[],wallets:[],methods:[],notifications:[],settings:[],audit:[],payments:[]};
 let busy=false;
 function status(message, error=false){$('global-status').textContent=message||'';$('global-status').style.color=error?'#ff9baa':'#91a2ba';}
 function loginStatus(message){$('login-status').textContent=message;}
@@ -37,6 +37,7 @@ async function refreshAll(){
    safeQuery('paquetes',supabase.from('packages').select('*').order('sort_order').order('created_at',{ascending:false})),
    safeQuery('pedidos',supabase.from('orders').select('*').order('created_at',{ascending:false}).limit(150)),
    safeQuery('depósitos',supabase.from('deposit_requests').select('*').order('created_at',{ascending:false}).limit(150)),
+   safeQuery('pagos',supabase.from('payments').select('*').order('created_at',{ascending:false}).limit(200)),
    safeQuery('clientes',supabase.from('profiles').select('id,display_name,email,role,created_at').order('created_at',{ascending:false}).limit(500)),
    safeQuery('billeteras',supabase.from('wallet_accounts').select('*').order('updated_at',{ascending:false}).limit(500)),
    safeQuery('métodos de pago',supabase.from('payment_methods').select('*').order('sort_order').order('created_at',{ascending:false})),
@@ -44,7 +45,7 @@ async function refreshAll(){
    safeQuery('configuración',supabase.from('store_settings').select('key,value,is_public,updated_at').order('key')),
    safeQuery('actividad',supabase.from('admin_audit_logs').select('*').order('created_at',{ascending:false}).limit(100))
   ]);
-  [cache.categories,cache.games,cache.packages,cache.orders,cache.deposits,cache.profiles,cache.wallets,cache.methods,cache.notifications,cache.settings,cache.audit]=results;
+  [cache.categories,cache.games,cache.packages,cache.orders,cache.deposits,cache.payments,cache.profiles,cache.wallets,cache.methods,cache.notifications,cache.settings,cache.audit]=results;
   renderAll();status('Datos actualizados · '+new Date().toLocaleTimeString('es-AR'));
  }finally{busy=false;}
 }
@@ -53,7 +54,7 @@ function renderAll(){
  const sales=completed.reduce((sum,o)=>sum+Number(o.total||0),0);
  $('m-sales').textContent=money(sales,'ARS');$('m-pending').textContent=cache.orders.filter(o=>['pending','processing'].includes(o.status)).length;
  $('m-deposits').textContent=cache.deposits.filter(d=>d.status==='pending').length;$('m-customers').textContent=cache.profiles.filter(p=>p.role!=='admin').length;
- renderChart(completed);renderRecent();renderDashboardOrders();renderCatalog();renderOrders();renderDeposits();renderCustomers();renderWallets();renderMethods();renderNotifications();renderSettings();renderAudit();
+ renderChart(completed);renderRecent();renderDashboardOrders();renderCatalog();renderOrders();renderDeposits();renderPayments();renderCustomers();renderWallets();renderMethods();renderNotifications();renderSettings();renderAudit();
 }
 function renderChart(rows){
  const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('es-AR',{month:'short'}),total:0});}
@@ -89,6 +90,11 @@ function renderDeposits(){
  const rows=cache.deposits.filter(d=>(!f||d.status===f)&&(String(d.id)+' '+profileName(d.user_id)).toLowerCase().includes(q));
  $('deposits-table').innerHTML=table(['Solicitud','Cliente','Fecha','Monto','Método','Comprobante','Estado'],rows.map(d=>'<tr><td>'+esc(String(d.id).slice(0,8))+'</td><td>'+esc(profileName(d.user_id))+'</td><td>'+date(d.created_at)+'</td><td>'+money(d.amount,d.currency)+'</td><td>'+esc(cache.methods.find(m=>m.id===d.payment_method_id)?.name||'—')+'</td><td>'+(d.proof_url?'<a href="'+esc(d.proof_url)+'" target="_blank" rel="noopener">Ver archivo</a>':'—')+'</td><td>'+pill(d.status)+'</td></tr>'));
 }
+function renderPayments(){
+ const q=($('payments-search').value||'').toLowerCase(),f=$('payments-filter').value;
+ const rows=cache.payments.filter(p=>(!f||p.status===f)&&(String(p.id)+' '+profileName(p.user_id)+' '+String(p.external_reference||'')).toLowerCase().includes(q));
+ $('payments-table').innerHTML=table(['Pago','Cliente','Fecha','Importe','Referencia','Estado'],rows.map(p=>'<tr><td>'+esc(String(p.id).slice(0,8))+'</td><td>'+esc(profileName(p.user_id))+'</td><td>'+date(p.created_at)+'</td><td>'+money(p.amount,p.currency)+'</td><td>'+esc(p.external_reference||'—')+'</td><td>'+pill(p.status)+'</td></tr>'));
+}
 function renderCustomers(){
  const q=($('customers-search').value||'').toLowerCase();const rows=cache.profiles.filter(p=>p.role!=='admin'&&(p.display_name+' '+p.email+' '+p.id).toLowerCase().includes(q));
  $('customers-table').innerHTML=table(['Cliente','Correo','Registro','Pedidos','Saldo','Rol'],rows.map(p=>'<tr><td>'+esc(p.display_name||'Sin nombre')+'</td><td>'+esc(p.email||'—')+'</td><td>'+date(p.created_at)+'</td><td>'+cache.orders.filter(o=>o.user_id===p.id).length+'</td><td>'+money(cache.wallets.find(w=>w.user_id===p.id)?.balance||0,'ARS')+'</td><td>'+pill(p.role)+'</td></tr>'));
@@ -112,7 +118,7 @@ function renderAudit(){
 function navigate(name){
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='section-'+name));
  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.section===name));
- const labels={dashboard:'Dashboard',catalog:'Juegos y paquetes',orders:'Pedidos',deposits:'Depósitos',customers:'Clientes',wallets:'Billeteras',payments:'Métodos de pago',notifications:'Notificaciones',settings:'Configuración',audit:'Actividad'};
+ const labels={dashboard:'Dashboard',catalog:'Juegos y paquetes',orders:'Pedidos',deposits:'Depósitos',customers:'Clientes',wallets:'Billeteras',payments:'Pagos',methods:'Métodos de pago',notifications:'Notificaciones',settings:'Configuración',audit:'Actividad'};
  $('page-title').textContent=labels[name]||'Administración';
 }
 async function save(tableName,payload,id,action){
@@ -151,7 +157,7 @@ $('category-cancel').onclick=()=>{$('category-form').reset();$('category-id').va
 $('game-cancel').onclick=()=>{$('game-form').reset();$('game-id').value='';$('game-form-title').textContent='Nuevo juego';};
 $('package-cancel').onclick=()=>{$('package-form').reset();$('package-id').value='';$('package-currency').value='ARS';$('package-form-title').textContent='Nuevo paquete';};
 $('method-cancel').onclick=()=>{$('method-form').reset();$('method-id').value='';};
-for(const id of ['orders-search','orders-filter','deposits-search','deposits-filter','customers-search','wallets-search','games-search','packages-search'])$(id).addEventListener('input',()=>{if(id.startsWith('orders'))renderOrders();else if(id.startsWith('deposits'))renderDeposits();else if(id.startsWith('customers'))renderCustomers();else if(id.startsWith('wallets'))renderWallets();else renderCatalog();});
-$('orders-filter').addEventListener('change',renderOrders);$('deposits-filter').addEventListener('change',renderDeposits);
+for(const id of ['orders-search','orders-filter','deposits-search','deposits-filter','payments-search','payments-filter','customers-search','wallets-search','games-search','packages-search'])$(id).addEventListener('input',()=>{if(id.startsWith('orders'))renderOrders();else if(id.startsWith('deposits'))renderDeposits();else if(id.startsWith('payments'))renderPayments();else if(id.startsWith('customers'))renderCustomers();else if(id.startsWith('wallets'))renderWallets();else renderCatalog();});
+$('orders-filter').addEventListener('change',renderOrders);$('deposits-filter').addEventListener('change',renderDeposits);$('payments-filter').addEventListener('change',renderPayments);
 supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){adminUser=null;showApp(false);}});
 await guard();
