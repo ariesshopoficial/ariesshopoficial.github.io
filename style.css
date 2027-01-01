@@ -4249,3 +4249,8 @@ body:not(.aries-auth-ready)::before{
  width:76px;
  height:76px;
 }
+
+
+/* El acceso de cuenta no se muestra como botón adicional al estar autenticado */
+#login-button[hidden]{display:none!important}
+#logout-button[hidden]{display:none!important}
