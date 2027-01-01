@@ -4153,3 +4153,67 @@ header {
 
 /* ARIES SHOP - login renovado */
 .aries-auth-dialog{width:min(92vw,440px);max-width:440px;max-height:92dvh;overflow:auto;padding:0;border:1px solid #263b56;border-radius:23px;background:linear-gradient(155deg,#121e30 0%,#0a111d 58%,#080e18 100%);color:#f5f8ff;box-shadow:0 28px 90px #000c,0 0 35px #087bff22}.aries-auth-dialog::backdrop{background:#020611d9;backdrop-filter:blur(7px)}.aries-auth-card{position:relative;display:grid;gap:17px;padding:26px 24px 22px}.auth-close{position:absolute;right:15px;top:13px;width:34px;height:34px;border:1px solid #34445a;border-radius:50%;background:#182538;color:#dce8f8;font-size:23px;line-height:1;cursor:pointer}.auth-brand{display:flex;align-items:center;justify-content:center;gap:9px;padding:4px 0 1px;font-weight:900;letter-spacing:2px;font-size:15px;color:#f4f8ff}.auth-brand img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 0 9px #087bff88)}.auth-brand b{color:#2994ff}.auth-heading{text-align:center;display:grid;gap:6px}.auth-heading h2{font-size:24px;line-height:1.2;font-weight:850;letter-spacing:-.5px}.auth-heading p{font-size:13px;line-height:1.5;color:#9eacc0}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;border:1px solid #263950;border-radius:12px;background:#080f1a;gap:4px}.auth-tabs button{min-height:39px;border:0;border-radius:9px;background:transparent;color:#9eacc0;font-size:13px;font-weight:750;cursor:pointer}.auth-tabs button.active{background:linear-gradient(110deg,#0878ed,#1761c9);color:white;box-shadow:0 4px 15px #087bff40}.aries-auth-card form{display:grid;gap:13px}.auth-field{display:grid;gap:7px;color:#dce7f6;font-size:12px;font-weight:700}.auth-field input{width:100%;min-width:0;height:46px;padding:0 13px;border:1px solid #2b3c53;border-radius:11px;background:#080f19;color:#f7faff;font-size:14px;outline:none}.auth-field input:focus{border-color:#218cff;box-shadow:0 0 0 3px #1685ff20}.auth-field input::placeholder{color:#65758c}.auth-password-wrap{position:relative;display:block}.auth-password-wrap input{padding-right:48px}.auth-password-wrap button{position:absolute;right:7px;top:5px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#9eb4d0;font-size:19px;cursor:pointer}.auth-message{min-height:17px;margin:0;color:#9db5d2;font-size:12px;line-height:1.45}.auth-message.error{color:#ff8d96}.auth-submit{width:100%;min-height:47px;border-radius:11px;font-weight:800;letter-spacing:.2px}.auth-submit:disabled,.auth-google:disabled{opacity:.65;cursor:wait}.auth-divider{display:flex;align-items:center;gap:12px;color:#788ba5;font-size:11px}.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#26384d}.auth-google{display:flex;align-items:center;justify-content:center;gap:10px;min-height:45px;border:1px solid #35475f;border-radius:11px;background:#111d2d;color:#edf4ff;font-size:13px;font-weight:750;cursor:pointer}.google-g{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#fff;color:#4285f4;font-size:15px;font-weight:900}.auth-switch{text-align:center;color:#9baac0;font-size:12px}.auth-switch button{border:0;background:transparent;color:#48a2ff;font-weight:800;font-size:12px;cursor:pointer}.auth-legal{text-align:center;color:#687b94;font-size:10px;letter-spacing:.1px}.auth-close:focus-visible,.auth-tabs button:focus-visible,.auth-google:focus-visible,.auth-switch button:focus-visible{outline:2px solid #42a0ff;outline-offset:2px}@media(max-width:380px){.aries-auth-card{padding:23px 17px 18px}.auth-heading h2{font-size:21px}}
+
+
+/* Ajustes de centrado y controles del login ARIES SHOP */
+.aries-auth-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  transform: none;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 28px));
+  max-width: calc(100vw - 28px);
+  max-height: calc(100dvh - 28px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.aries-auth-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.auth-brand {
+  justify-content: center;
+  min-height: 42px;
+}
+.auth-brand img {
+  display: block;
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+.auth-password-wrap button {
+  display: grid;
+  place-items: center;
+}
+.auth-password-wrap button svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.auth-password-wrap button .eye-off-icon { display: none; }
+.auth-password-wrap button.is-visible .eye-icon { display: none; }
+.auth-password-wrap button.is-visible .eye-off-icon { display: block; }
+.auth-google .google-logo {
+  display: block;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 480px) {
+  .aries-auth-dialog {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  .aries-auth-card {
+    padding: 24px 18px 20px;
+    gap: 16px;
+  }
+}
