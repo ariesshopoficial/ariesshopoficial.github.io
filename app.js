@@ -29,17 +29,17 @@ function authDialog(){
  d.id='aries-auth-dialog'; d.className='aries-auth-dialog';
  d.innerHTML=`<section class="aries-auth-card" aria-labelledby="auth-title">
  <button type="button" class="auth-close" id="auth-close" aria-label="Cerrar">×</button>
- <div class="auth-brand"><img src="img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt=""><span>ARIES <b>SHOP</b></span></div>
+ <div class="auth-brand"><img src="img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt="ARIES SHOP"></div>
  <div class="auth-heading"><h2 id="auth-title">Bienvenido de nuevo</h2><p id="auth-subtitle">Inicia sesión para continuar en ARIES SHOP.</p></div>
  <div class="auth-tabs" role="tablist" aria-label="Tipo de acceso"><button type="button" id="auth-signin" class="active" role="tab">Iniciar sesión</button><button type="button" id="auth-signup" role="tab">Crear cuenta</button></div>
  <form id="auth-form" novalidate>
  <label class="auth-field"><span>Correo electrónico</span><input id="auth-email" type="email" placeholder="tu@correo.com" autocomplete="email" required></label>
- <label class="auth-field"><span>Contraseña</span><span class="auth-password-wrap"><input id="auth-password" type="password" placeholder="Mínimo 6 caracteres" minlength="6" autocomplete="current-password" required><button type="button" id="auth-eye" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></span></label>
+ <label class="auth-field"><span>Contraseña</span><span class="auth-password-wrap"><input id="auth-password" type="password" placeholder="Mínimo 6 caracteres" minlength="6" autocomplete="current-password" required><button type="button" id="auth-eye" aria-label="Mostrar contraseña" title="Mostrar contraseña"><svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg></button></span></label>
  <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
  <button type="submit" class="btn-primary auth-submit" id="auth-submit">Iniciar sesión</button>
  </form>
  <div class="auth-divider"><span>o continúa con</span></div>
- <button type="button" class="auth-google" id="auth-google"><span class="google-g">G</span> Continuar con Google</button>
+ <button type="button" class="auth-google" id="auth-google"><svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.72 5.99c4.5-4.16 7.06-10.29 7.06-17.64Z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.98-6.19Z"/><path fill="#34A853" d="M24 48c6.47 0 11.91-2.13 15.88-5.81l-7.72-5.99c-2.14 1.45-4.88 2.3-8.16 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg> Continuar con Google</button>
  <p class="auth-switch"><span id="auth-switch-note">¿Todavía no tienes cuenta?</span> <button type="button" id="auth-switch-action">Regístrate</button></p>
  <p class="auth-legal">Tu cuenta y tus datos están protegidos por ARIES SHOP.</p>
  </section>`;
@@ -48,7 +48,7 @@ function authDialog(){
  $('auth-signin').onclick=()=>setAuthMode('signin');
  $('auth-signup').onclick=()=>setAuthMode('signup');
  $('auth-switch-action').onclick=()=>setAuthMode($('auth-signup').classList.contains('active')?'signin':'signup');
- $('auth-eye').onclick=()=>{const p=$('auth-password'),show=p.type==='password';p.type=show?'text':'password';$('auth-eye').setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');$('auth-eye').textContent=show?'◎':'◉';};
+ $('auth-eye').onclick=()=>{const p=$('auth-password'),show=p.type==='password';p.type=show?'text':'password';$('auth-eye').setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');$('auth-eye').classList.toggle('is-visible',show);$('auth-eye').setAttribute('title',show?'Ocultar contraseña':'Mostrar contraseña');};
  $('auth-form').addEventListener('submit',async e=>{e.preventDefault();await auth($('auth-signup').classList.contains('active'));});
  $('auth-google').onclick=authGoogle;
  setAuthMode('signin');
