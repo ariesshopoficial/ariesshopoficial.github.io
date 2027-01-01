@@ -4234,3 +4234,18 @@ header {
 @keyframes aries-auth-spin{to{transform:rotate(360deg)}}
 .auth-field[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.auth-welcome,.auth-spinner{transition:none;animation:none}}
+
+
+/* Bloqueo visual inicial: no mostrar contenido de tienda antes de resolver Auth */
+body:not(.aries-auth-ready)::before{
+ content:"";
+ position:fixed;
+ inset:0;
+ z-index:2147483000;
+ background:#070b12;
+ pointer-events:all;
+}
+.auth-brand img{
+ width:76px;
+ height:76px;
+}
