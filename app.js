@@ -46,7 +46,10 @@ function authDialog(){
  <div id="auth-welcome" class="auth-welcome" hidden><img src="img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt=""><h2>¡Bienvenido!</h2><p>Tu sesión está lista.</p></div>
  </section>`;
  document.body.append(d);
- $('auth-close').onclick=()=>d.close();
+ $('auth-close').onclick=()=>{if(!window.__ariesRequireLogin)d.close();};
+ d.addEventListener('cancel',e=>{if(window.__ariesRequireLogin)e.preventDefault();});
+ d.addEventListener('close',()=>{if(window.__ariesRequireLogin&&!supabase.auth.getSession().then){}});
+
  $('auth-switch-action').onclick=()=>setAuthMode($('auth-name-box').hidden?'signup':'signin');
  $('auth-eye').onclick=()=>{const p=$('auth-password'),show=p.type==='password';p.type=show?'text':'password';$('auth-eye').setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');$('auth-eye').classList.toggle('is-visible',show);};
  $('auth-form').addEventListener('submit',async e=>{e.preventDefault();await auth(!$('auth-name-box').hidden);});
@@ -70,15 +73,14 @@ function initAuthAnimation(dialog){
   if(mode==='typing'||mode==='sending'){
    line.setAttribute('d','M'+x+' '+y+' Q'+(x+w/2+wobble)+' '+(y+sag*1.8)+' '+(x+w)+' '+y);
    line.setAttribute('stroke',mode==='sending'?'#1687ff':!n?'rgba(91,166,255,.38)':strong?'#00c853':'#ff7043');
-   const count=pass.type==='password'?n:0;
-   while(dots.childNodes.length<count){const p=document.createElementNS(NS,'circle');p.setAttribute('r','3.2');p.setAttribute('fill','#fff');dots.append(p)}
-   while(dots.childNodes.length>count)dots.removeChild(dots.lastChild);
-   Array.from(dots.childNodes).forEach((p,i)=>{const px=x+16+i*Math.min(11,(w-32)/Math.max(count,1));const t=(px-x)/w;p.setAttribute('cx',px);p.setAttribute('cy',y+sag*3.6*t*(1-t)-8)});
+   /* Los puntos de la contraseña los dibuja el propio input type=password.
+      No duplicarlos en el SVG: la animación conserva únicamente la cuerda. */
+   while(dots.firstChild)dots.removeChild(dots.firstChild);
    check.setAttribute('opacity','0');
   }else if(mode==='success'){
    const k=Math.min(1,(now-successAt)/650),ease=k*k*(3-2*k),cx=x+w/2,cy=y-8;
    line.setAttribute('d','M'+x+' '+y+' Q'+(x+w/2)+' '+(y+sag*1.8)+' '+(x+w)+' '+y);line.setAttribute('stroke','#00c853');
-   Array.from(dots.childNodes).forEach((p,i)=>{const from=x+16+i*9,px=from+(cx-from)*ease;p.setAttribute('cx',px);p.setAttribute('cy',y-8)});
+   while(dots.firstChild)dots.removeChild(dots.firstChild);
    const pop=Math.min(1,Math.max(0,(now-successAt-400)/260));check.setAttribute('opacity',pop);check.setAttribute('transform','translate('+cx+' '+cy+') scale('+(0.5+pop*.5)+')');
   }else if(mode==='error'){
    line.setAttribute('d','M'+x+' '+y+' Q'+(x+w/2+wobble*1.6)+' '+(y+Math.max(8,sag*2+8))+' '+(x+w)+' '+y);line.setAttribute('stroke','#ff3d00');check.setAttribute('opacity','0');
@@ -108,7 +110,7 @@ async function authGoogle(){
  try{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error)throw error}
  catch(error){m.textContent=error.message||'No se pudo conectar con Google.';m.className='auth-message error';b.disabled=false}
 }
-async function updateSession(){const {data}=await supabase.auth.getUser(); const user=data.user; const b=$('login-button'),lo=$('logout-button'); if(b){b.textContent=user?'Mi cuenta':'Iniciar sesión o registrarse';} if(lo)lo.hidden=!user; if($('profile-username'))$('profile-username').textContent=user?.user_metadata?.full_name||user?.email||'Invitado'; if($('profile-email')){$('profile-email').textContent=user?.email||'';$('profile-email').hidden=!user;} }
+async function updateSession(){const {data,error}=await supabase.auth.getUser();const user=error?null:data.user;const b=$('login-button'),lo=$('logout-button');if(b)b.textContent=user?'Mi cuenta':'Iniciar sesión o registrarse';if(lo)lo.hidden=!user;if($('profile-username'))$('profile-username').textContent=user?.user_metadata?.full_name||user?.email||'Invitado';if($('profile-email')){$('profile-email').textContent=user?.email||'';$('profile-email').hidden=!user;}return user;}
 async function openGame(id){const g=games.find(x=>x.id===id); if(!g)return; activeGame=g; $('game-title-display').textContent=g.name; const img=$('game-hero-image'); img.hidden=!g.image_url; if(g.image_url)img.src=g.image_url; $('package-grid').innerHTML='<p class="info-note">Cargando paquetes…</p>'; $('package-options').hidden=false; showView('juego-detalle'); const {data,error}=await supabase.from('packages').select('id,name,description,price,currency').eq('game_id',id).eq('is_active',true).order('sort_order'); if(error){$('package-grid').textContent='No se pudieron cargar los paquetes.';return;} activePackages=data||[]; $('package-grid').innerHTML=activePackages.length?activePackages.map(p=>`<article class="card gx-panel"><h3>${esc(p.name)}</h3><p>${esc(p.description||'')}</p><strong>${money(p.price,p.currency)}</strong><p class="info-note">La compra estará disponible cuando terminemos de configurar el pago seguro.</p></article>`).join(''):'<p class="info-note">Este juego todavía no tiene paquetes activos.</p>'; }
 
 document.addEventListener('click',async e=>{const game=e.target.closest('[data-game]');if(game){openGame(game.dataset.game);return;} const act=e.target.closest('[data-action]')?.dataset.action; if(!act)return; if(act==='home')showView('inicio'); if(act==='profile')showView('perfil'); if(act==='orders')showView('ordenes'); if(act==='wallet')showView('wallet'); if(act==='cart'){toast('El carrito y el checkout se habilitarán al implementar las funciones seguras.',true);} if(act==='login'){authDialog();$('aries-auth-dialog').showModal();} if(act==='logout'){await supabase.auth.signOut();updateSession();toast('Sesión cerrada.');} });
@@ -116,5 +118,14 @@ $('search-input')?.addEventListener('input',renderGames);
 $('login-button')?.addEventListener('click',()=>{authDialog();$('aries-auth-dialog').showModal();});
 $('logout-button')?.addEventListener('click',async()=>{await supabase.auth.signOut();updateSession();});
 $('game-grid')?.addEventListener('click',()=>{});
-supabase.auth.onAuthStateChange(()=>updateSession());
-await Promise.all([loadGames(),updateSession()]);
+supabase.auth.onAuthStateChange(async(event,session)=>{await updateSession();if(session?.user){window.__ariesRequireLogin=false;const dlg=$('aries-auth-dialog');if(dlg?.open)dlg.close();}});
+await loadGames();
+const initialUser=await updateSession();
+if(!initialUser){
+ window.__ariesRequireLogin=true;
+ authDialog();
+ $('auth-close').hidden=true;
+ $('aries-auth-dialog').showModal();
+}else{
+ window.__ariesRequireLogin=false;
+}
