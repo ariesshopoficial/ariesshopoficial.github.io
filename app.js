@@ -100,7 +100,7 @@ async function auth(signup){
   if(result.error)throw result.error;
   if(signup&&!result.data.session){m.textContent='Cuenta creada. Revisa tu correo para confirmar la dirección antes de iniciar sesión.';m.className='auth-message';window.__ariesAuthAnim?.error();return}
   m.textContent='';window.__ariesAuthAnim?.success();$('auth-welcome').hidden=false;$('auth-welcome').classList.add('show');await updateSession();
-  setTimeout(()=>{$('aries-auth-dialog')?.close();$('auth-welcome').hidden=true;$('auth-welcome').classList.remove('show');if(window.__ariesIsAdmin){window.location.href='./admin.html';return;}toast(signup?'Cuenta creada correctamente.':'Sesión iniciada.')},1500);
+  setTimeout(()=>{$('aries-auth-dialog')?.close();$('auth-welcome').hidden=true;$('auth-welcome').classList.remove('show');toast(signup?'Cuenta creada correctamente.':'Sesión iniciada.')},1500);
  }catch(error){m.textContent=error.message||'No se pudo completar el acceso.';m.className='auth-message error';window.__ariesAuthAnim?.error()}
  finally{submit.disabled=false;$('auth-google').disabled=false;submit.textContent=$('auth-name-box').hidden?'Iniciar sesión':'Crear cuenta'}
 }
