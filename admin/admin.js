@@ -137,7 +137,7 @@ function openOrderDetails(orderId){
  }).join(''):'<p class="empty">Este pedido no contiene artículos.</p>';
  const playerOrder=order.player_data&&typeof order.player_data==='object'?Object.entries(order.player_data).map(([k,v])=>'<div class="admin-row"><b>'+esc(k)+'</b><span>'+esc(typeof v==='string'?v:JSON.stringify(v))+'</span></div>').join(''):'';
  $('order-modal-content').innerHTML='<div class="panel"><div class="admin-row"><b>Cliente</b><span>'+esc(profileName(order.user_id))+'</span></div><div class="admin-row"><b>Importe</b><span>'+money(order.total,order.currency)+'</span></div><div class="admin-row"><b>Pago</b><span>'+esc(stateLabel(order.payment_status))+'</span></div><div class="admin-row"><b>Estado</b><span>'+esc(stateLabel(order.status))+'</span></div><div class="admin-row"><b>Completado</b><span>'+date(order.completed_at)+'</span></div></div><h3>Artículos del pedido</h3>'+itemHtml+(playerOrder?'<h3>Datos adicionales del pedido</h3>'+playerOrder:'')+(order.customer_note?'<div class="panel"><h3>Nota del cliente</h3><p>'+esc(order.customer_note)+'</p></div>':'');
- $('order-admin-note').value=order.admin_note||'';$('order-note-status').textContent='';$('order-note-form').dataset.orderId=order.id;
+ const previousNote=cache.audit.find(log=>log.action==='update_order_admin_note'&&log.target_table==='orders'&&log.target_id===order.id);$('order-admin-note').value=previousNote?.details?.note||'';$('order-note-status').textContent='';$('order-note-form').dataset.orderId=order.id;
  $('order-modal').hidden=false;document.body.style.overflow='hidden';
 }
 function closeOrderDetails(){$('order-modal').hidden=true;document.body.style.overflow='';}
@@ -272,8 +272,7 @@ $('close-order-modal').addEventListener('click',closeOrderDetails);$('cancel-ord
 $('order-note-form').addEventListener('submit',async e=>{
  e.preventDefault();const id=e.currentTarget.dataset.orderId;if(!id)return;
  const button=$('save-order-note');button.disabled=true;button.textContent='Guardando…';
- try{const note=$('order-admin-note').value.trim();const {error}=await supabase.from('orders').update({admin_note:note||null,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;
-  await audit('update_order_admin_note','orders',id,{has_note:Boolean(note)});$('order-note-status').textContent='Nota interna guardada.';await refreshAll();openOrderDetails(id);
+ try{const note=$('order-admin-note').value.trim();const {error}=await supabase.from('admin_audit_logs').insert({admin_id:adminUser.id,action:'update_order_admin_note',target_table:'orders',target_id:String(id),details:{note}});if(error)throw error;$('order-note-status').textContent='Nota interna guardada.';await refreshAll();openOrderDetails(id);
  }catch(error){$('order-note-status').textContent='No se pudo guardar: '+errText(error);status('Error al guardar nota interna: '+errText(error),true);}
  finally{button.disabled=false;button.textContent='Guardar nota interna';}
 });
