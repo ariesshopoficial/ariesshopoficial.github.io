@@ -3,7 +3,7 @@ import { supabase } from './supabase-client.js';
 const $ = (id) => document.getElementById(id);
 const money = (n, c='ARS') => new Intl.NumberFormat('es-AR',{style:'currency',currency:c}).format(Number(n||0));
 const toast = (msg, bad=false) => { const t=$('toast'); if(!t){alert(msg);return;} $('toast-message').textContent=msg; t.className='show '+(bad?'toast-error':'toast-success'); setTimeout(()=>t.className='',3200); };
-let games=[], activeGame=null, activePackages=[];
+let games=[], activeGame=null, activePackages=[], activeFields=[], cartItem=null, walletBalance=0, currentUser=null;
 
 function showView(name){
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
@@ -124,6 +124,7 @@ async function updateSession(){
  let user=null;
  try{const result=await supabase.auth.getUser();if(!result.error)user=result.data?.user||null;}
  catch(error){console.error('Error comprobando sesión:',error);}
+ currentUser=user;
  const loginButton=$('login-button'),logoutButton=$('logout-button');
  window.__ariesIsAdmin=false;
  if(user){
@@ -144,18 +145,110 @@ async function updateSession(){
  }
  if($('profile-username'))$('profile-username').textContent=user?(user.user_metadata?.full_name||user.email||'Mi cuenta'):'Inicia sesión';
  if($('profile-email')){$('profile-email').textContent=user?.email||'';$('profile-email').hidden=!user;}
+ if(user){await loadWallet();}else{walletBalance=0;renderWalletBalance();}
  return user;
 }
-async function openGame(id){const g=games.find(x=>x.id===id); if(!g)return; activeGame=g; $('game-title-display').textContent=g.name; const img=$('game-hero-image'); img.hidden=!g.image_url; if(g.image_url)img.src=g.image_url; $('package-grid').innerHTML='<p class="info-note">Cargando paquetes…</p>'; $('package-options').hidden=false; showView('juego-detalle'); const {data,error}=await supabase.from('packages').select('id,name,description,price,currency').eq('game_id',id).eq('is_active',true).order('sort_order'); if(error){$('package-grid').textContent='No se pudieron cargar los paquetes.';return;} activePackages=data||[]; $('package-grid').innerHTML=activePackages.length?activePackages.map(p=>`<article class="card gx-panel"><h3>${esc(p.name)}</h3><p>${esc(p.description||'')}</p><strong>${money(p.price,p.currency)}</strong><p class="info-note">La compra estará disponible cuando terminemos de configurar el pago seguro.</p></article>`).join(''):'<p class="info-note">Este juego todavía no tiene paquetes activos.</p>'; }
+async function openGame(id){
+ const g=games.find(x=>x.id===id);if(!g)return;activeGame=g;
+ $('game-title-display').textContent=g.name;const img=$('game-hero-image');img.hidden=!g.image_url;if(g.image_url)img.src=g.image_url;
+ $('package-grid').innerHTML='<p class="info-note">Cargando paquetes…</p>';$('package-options').hidden=false;showView('juego-detalle');
+ const [packages,fields]=await Promise.all([
+  supabase.from('packages').select('id,name,description,price,currency,package_group').eq('game_id',id).eq('is_active',true).order('sort_order'),
+  supabase.from('game_fields').select('id,code,label,field_type,placeholder,is_required,options,sort_order').eq('game_id',id).eq('is_active',true).order('sort_order')
+ ]);
+ if(packages.error){$('package-grid').textContent='No se pudieron cargar los paquetes.';return;}
+ if(fields.error){console.error('Campos del juego:',fields.error);activeFields=[];}else activeFields=fields.data||[];
+ $('package-options').innerHTML=activeFields.length?'<h3 class="mb-2">Datos de tu cuenta</h3>'+activeFields.map(field=>{
+  const required=field.is_required?'required':'';
+  if(field.field_type==='select'){
+   const opts=Array.isArray(field.options)?field.options:[];
+   return '<label class="input-group"><span>'+esc(field.label)+'</span><select class="input-field" data-player-field="'+esc(field.code)+'" '+required+'><option value="">Selecciona…</option>'+opts.map(o=>{const value=typeof o==='object'?(o.value??o.label):o;const label=typeof o==='object'?(o.label??o.value):o;return '<option value="'+esc(value)+'">'+esc(label)+'</option>';}).join('')+'</select></label>';
+  }
+  return '<label class="input-group"><span>'+esc(field.label)+'</span><input class="input-field" data-player-field="'+esc(field.code)+'" type="'+(field.field_type==='email'?'email':field.field_type==='number'?'text':'text')+'" placeholder="'+esc(field.placeholder||'')+'" '+required+' autocomplete="off"></label>';
+ }).join(''):'<p class="info-note">Este juego no requiere datos adicionales.</p>';
+ $('package-options').hidden=!activeFields.length;
+ activePackages=packages.data||[];
+ $('package-grid').innerHTML=activePackages.length?activePackages.map(p=>'<button type="button" class="card gx-panel" data-package="'+p.id+'"><h3>'+esc(p.name)+'</h3><p>'+esc(p.description||'')+'</p><strong>'+money(p.price,p.currency)+'</strong><span class="info-note">Añadir al carrito</span></button>').join(''):'<p class="info-note">Este juego todavía no tiene paquetes activos.</p>';
+}
+
+
+function renderWalletBalance(){
+ const formatted=new Intl.NumberFormat('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(walletBalance);
+ if($('wallet-balance-display'))$('wallet-balance-display').textContent=formatted;
+ if($('wallet-currency'))$('wallet-currency').textContent='ARS';
+ const badge=$('header-wallet-balance');if(badge){badge.classList.remove('is-loading');badge.setAttribute('aria-busy','false');const num=badge.querySelector('.wb-num');if(num)num.textContent=formatted;}
+ if($('cart-wallet-balance'))$('cart-wallet-balance').textContent=money(walletBalance,'ARS');
+ if($('profile-credits'))$('profile-credits').textContent=formatted;
+}
+async function loadWallet(){
+ if(!currentUser)return;
+ const {data,error}=await supabase.from('wallet_accounts').select('balance,currency').eq('user_id',currentUser.id).maybeSingle();
+ if(error){console.error('No se pudo cargar la billetera:',error);return;}
+ walletBalance=Number(data?.balance||0);renderWalletBalance();
+}
+async function loadWalletHistory(){
+ if(!currentUser){$('wallet-history-list').innerHTML='<p class="info-note">Inicia sesión para ver tus movimientos.</p>';return;}
+ const {data,error}=await supabase.from('wallet_transactions').select('id,type,amount,balance_after,description,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+ if(error){$('wallet-history-list').innerHTML='<p class="info-note">No se pudo cargar el historial.</p>';console.error(error);return;}
+ $('wallet-history-list').innerHTML=data?.length?data.map(x=>'<div class="payment-data-row"><div class="payment-data-text"><b>'+esc(x.description||x.type)+'</b><small>'+new Date(x.created_at).toLocaleString('es-AR')+'</small></div><strong>'+money(x.amount,'ARS')+'</strong></div>').join(''):'<p class="info-note">Todavía no tienes movimientos.</p>';
+}
+async function loadOrders(){
+ if(!currentUser){$('orders-list').innerHTML='<p class="info-note">Inicia sesión para ver tus pedidos.</p>';return;}
+ const {data,error}=await supabase.from('orders').select('id,order_number,status,payment_status,total,currency,created_at,order_items(game_name,package_name,quantity)').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+ if(error){$('orders-list').innerHTML='<p class="info-note">No se pudieron cargar tus pedidos.</p>';console.error(error);return;}
+ const rows=data||[];
+ $('orders-done').textContent=rows.filter(x=>x.status==='completed').length;
+ $('orders-pending').textContent=rows.filter(x=>['pending','processing'].includes(x.status)).length;
+ const now=new Date();$('orders-month').textContent=rows.filter(x=>{const d=new Date(x.created_at);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}).length;
+ $('orders-list').innerHTML=rows.length?rows.map(o=>'<article class="card gx-panel"><b>Pedido #'+o.order_number+'</b><p>'+esc((o.order_items||[]).map(i=>i.game_name+' · '+i.package_name+' × '+i.quantity).join(', '))+'</p><p>'+new Date(o.created_at).toLocaleString('es-AR')+'</p><strong>'+money(o.total,o.currency)+'</strong><span class="info-note">Estado: '+esc(o.status)+' · Pago: '+esc(o.payment_status)+'</span></article>').join(''):'<p class="info-note">Todavía no tienes pedidos.</p>';
+}
+function readPlayerData(){
+ const data={};for(const field of activeFields){const input=document.querySelector('[data-player-field="'+CSS.escape(field.code)+'"]');const value=input?.value?.trim()||'';if(field.is_required&&!value){input?.focus();throw new Error('Completa el campo: '+field.label);}if(value)data[field.code]=value;}
+ return data;
+}
+function addPackage(id){
+ const p=activePackages.find(x=>x.id===id);if(!p)return;
+ if(!currentUser){authDialog();$('aries-auth-dialog').showModal();toast('Inicia sesión para continuar.',true);return;}
+ let playerData;try{playerData=readPlayerData();}catch(err){toast(err.message,true);return;}
+ if(cartItem&&cartItem.package.id!==p.id){toast('El carrito admite un paquete a la vez por ahora. Finaliza o elimina el actual.',true);return;}
+ if(cartItem)cartItem.quantity=Math.min(10,cartItem.quantity+1);else cartItem={package:p,game:activeGame,playerData,quantity:1};
+ renderCart();showView('cart');toast('Paquete añadido al carrito.');
+}
+function renderCart(){
+ const el=$('cart-items');
+ if(!cartItem){el.innerHTML='<p class="info-note">Tu carrito está vacío.</p>';$('cart-total-display').textContent=money(0);$('pay-button').disabled=true;$('cart-wallet-row').hidden=true;return;}
+ const total=Number(cartItem.package.price)*cartItem.quantity;
+ el.innerHTML='<article class="card gx-panel"><h3>'+esc(cartItem.game.name)+'</h3><p>'+esc(cartItem.package.name)+'</p><strong>'+money(cartItem.package.price,cartItem.package.currency)+'</strong><p>Cantidad: '+cartItem.quantity+'</p><button type="button" class="secondary-action" id="cart-remove">Eliminar</button></article>';
+ $('cart-total-display').textContent=money(total,cartItem.package.currency);$('cart-wallet-row').hidden=false;$('pay-button').disabled=false;
+}
+async function payCart(){
+ if(!cartItem)return;
+ if(!currentUser){authDialog();$('aries-auth-dialog').showModal();return;}
+ const button=$('pay-button'),msg=$('pay-message');button.disabled=true;button.textContent='Procesando…';msg.hidden=true;
+ try{
+  const {data,error}=await supabase.rpc('create_wallet_purchase',{
+   p_package_id:cartItem.package.id,p_quantity:cartItem.quantity,
+   p_player_data:cartItem.playerData,p_customer_note:null,
+   p_idempotency_key:crypto.randomUUID()
+  });
+  if(error)throw error;
+  if(!data?.success)throw new Error('No se pudo confirmar el pedido.');
+  cartItem=null;await loadWallet();renderCart();await loadOrders();await loadWalletHistory();
+  toast('Pedido #'+data.order_number+' creado correctamente.');
+  showView('ordenes');
+ }catch(error){msg.textContent=error.message||'No se pudo completar la compra.';msg.hidden=false;toast(error.message||'No se pudo completar la compra.',true);await loadWallet();}
+ finally{button.disabled=!cartItem;button.textContent='Pagar con ARS';}
+}
 
 document.addEventListener('click',async e=>{
  const game=e.target.closest('[data-game]');if(game){openGame(game.dataset.game);return;}
+ const pkg=e.target.closest('[data-package]');if(pkg){addPackage(pkg.dataset.package);return;}
  const act=e.target.closest('[data-action]')?.dataset.action;if(!act)return;
  if(act==='home')showView('inicio');
  if(act==='profile')showView('perfil');
- if(act==='orders')showView('ordenes');
- if(act==='wallet')showView('wallet');
- if(act==='cart')toast('El carrito y el checkout se habilitarán al implementar las funciones seguras.',true);
+ if(act==='orders'){showView('ordenes');await loadOrders();}
+ if(act==='wallet'){showView('wallet');await loadWalletHistory();}
+ if(act==='cart'){renderCart();showView('cart');}
  if(act==='login'){authDialog();$('aries-auth-dialog').showModal();}
  if(act==='logout'){
   const button=$('logout-button');if(button)button.disabled=true;
@@ -171,11 +264,16 @@ document.addEventListener('click',async e=>{
  }
 });
 $('search-input')?.addEventListener('input',renderGames);
+$('pay-button')?.addEventListener('click',payCart);
+$('cart-items')?.addEventListener('click',e=>{if(e.target.id==='cart-remove'){cartItem=null;renderCart();}});
+$('tab-compras')?.addEventListener('click',()=>loadOrders());
+$('tab-depositos')?.addEventListener('click',async()=>{if(!currentUser){$('orders-list').innerHTML='<p class="info-note">Inicia sesión para ver tus depósitos.</p>';return;}const {data,error}=await supabase.from('deposit_requests').select('id,amount,status,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);$('orders-list').innerHTML=error?'<p class="info-note">No se pudieron cargar los depósitos.</p>':(data?.length?data.map(x=>'<article class="card gx-panel"><b>Depósito</b><strong>'+money(x.amount,'ARS')+'</strong><p>Estado: '+esc(x.status)+'</p><small>'+new Date(x.created_at).toLocaleString('es-AR')+'</small></article>').join(''):'<p class="info-note">Todavía no tienes depósitos.</p>');});
 $('login-button')?.addEventListener('click',()=>{authDialog();$('aries-auth-dialog').showModal();});
 
 $('game-grid')?.addEventListener('click',()=>{});
 supabase.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_OUT'){
+  currentUser=null;walletBalance=0;renderWalletBalance();
   window.__ariesRequireLogin=true;
   setTimeout(()=>{updateSession();authDialog();$('auth-close').hidden=true;const dlg=$('aries-auth-dialog');if(dlg&&!dlg.open)dlg.showModal();},0);
  }else if(session?.user){
