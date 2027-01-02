@@ -7,6 +7,7 @@ let games=[], activeGame=null, activePackages=[], activeFields=[], cartItem=null
 let customerOrders=[];
 let customerNotifications=[];
 let notificationReadIds=new Set();
+let expandedNotificationIds=new Set();
 
 function showView(name){
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
@@ -332,9 +333,10 @@ function renderNotifications(){
  const typeLabels={info:'Información',success:'Éxito',warning:'Aviso',error:'Importante'};
  const typeClasses={info:'',success:'t-recarga',warning:'t-aviso',error:'t-aviso'};
  list.innerHTML=customerNotifications.map(n=>{
-  const isRead=notificationReadIds.has(n.id),kind=typeClasses[n.type]||'',label=typeLabels[n.type]||'Información';
+  const isRead=notificationReadIds.has(n.id),isOpen=expandedNotificationIds.has(n.id);
+  const kind=typeClasses[n.type]||'',label=typeLabels[n.type]||'Información';
   const when=n.created_at?new Date(n.created_at).toLocaleString('es-AR'):'';
-  return '<article class="notif-item '+kind+(isRead?'':' unread')+'"><div class="notif-icon '+kind+'" aria-hidden="true">✦</div><div class="notif-body"><div class="notif-meta"><span class="notif-tag">'+esc(label)+'</span><time class="notif-time">'+esc(when)+'</time></div><div class="notif-title">'+esc(n.title)+'</div><div class="notif-msg">'+esc(n.message)+'</div>'+(isRead?'<small class="info-note">Leída</small>':'<button type="button" class="secondary-action notif-read-btn" data-notification-read="'+esc(n.id)+'">Marcar como leída</button>')+'</div></article>';
+  return '<article class="notif-item notif-accordion '+kind+(isRead?'':' unread')+(isOpen?' expanded':'')+'"><button type="button" class="notif-summary" data-notification-open="'+esc(n.id)+'" aria-expanded="'+(isOpen?'true':'false')+'"><span class="notif-summary-title">'+esc(n.title)+'</span><span class="notif-chevron" aria-hidden="true">'+(isOpen?'−':'+')+'</span></button>'+(isOpen?'<div class="notif-details"><div class="notif-meta"><span class="notif-tag">'+esc(label)+'</span><time class="notif-time">'+esc(when)+'</time></div><div class="notif-msg">'+esc(n.message)+'</div>'+(isRead?'<small class="info-note">Leída</small>':'<small class="info-note">Nueva · Se marcará como leída al abrirla</small>')+'</div>':'')+'</article>';
  }).join('');
 }
 async function loadNotifications(){
@@ -344,7 +346,7 @@ async function loadNotifications(){
  try{
   const {data,error}=await supabase.from('notifications').select('id,title,message,type,created_at').is('user_id',null).order('created_at',{ascending:false}).limit(100);
   if(error)throw error;
-  customerNotifications=data||[];
+  customerNotifications=data||[];expandedNotificationIds=new Set();
   const ids=customerNotifications.map(n=>n.id);
   if(ids.length){
    const {data:reads,error:readError}=await supabase.from('notification_reads').select('notification_id').eq('user_id',currentUser.id).in('notification_id',ids);
@@ -367,6 +369,15 @@ async function markNotificationRead(id,button){
 
 const orderDialog=$('aries-order-dialog');if(orderDialog){orderDialog.querySelector('.aries-dialog-head button')?.addEventListener('click',()=>orderDialog.close());orderDialog.addEventListener('click',e=>{if(e.target===orderDialog)orderDialog.close();});}
 document.addEventListener('click',async e=>{
+ const notificationSummary=e.target.closest('[data-notification-open]');
+ if(notificationSummary){
+  const id=notificationSummary.dataset.notificationOpen;
+  if(expandedNotificationIds.has(id))expandedNotificationIds.delete(id);else{
+   expandedNotificationIds.add(id);
+   if(!notificationReadIds.has(id))await markNotificationRead(id,null);
+  }
+  renderNotifications();return;
+ }
  const readNotification=e.target.closest('[data-notification-read]');
  if(readNotification){await markNotificationRead(readNotification.dataset.notificationRead,readNotification);return;}
  const bell=e.target.closest('.notification-btn');
