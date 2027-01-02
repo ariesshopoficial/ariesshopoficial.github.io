@@ -4269,3 +4269,11 @@ dialog.aries-auth-dialog[open] > .aries-auth-card {
 dialog.aries-auth-dialog[open]::backdrop {
   background: rgba(2,6,17,.82) !important;
 }
+
+
+/* Reparación robusta de iconos: buscador, contador y robot */
+.search-bar > .aries-i-search { display:inline-block !important; width:23px !important; height:23px !important; flex:0 0 23px !important; position:relative !important; }
+.game-count-pad-svg { display:block !important; width:18px !important; height:14px !important; flex:0 0 18px !important; fill:currentColor !important; }
+.bot-fab .bot-mark-svg { position:absolute !important; display:block !important; width:30px !important; height:30px !important; left:50% !important; top:50% !important; margin:0 !important; transform:translate(-50%,-50%) !important; object-fit:contain !important; visibility:visible !important; opacity:1 !important; z-index:2 !important; }
+.bot-head-bar .bot-mark-svg, .bot-mark-large { position:static !important; display:block !important; width:56px !important; height:56px !important; margin:0 !important; transform:none !important; object-fit:contain !important; flex:none !important; visibility:visible !important; opacity:1 !important; }
+.logo-symbol.aries-icon-fallback { background-image:url("/img/aries-mark.svg") !important; background-repeat:no-repeat !important; background-position:center !important; background-size:contain !important; }
