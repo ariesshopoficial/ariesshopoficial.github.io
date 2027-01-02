@@ -2116,6 +2116,10 @@ header .logo img { display:block; width:clamp(92px,32vw,136px); height:auto; }
 .bot-eyes { position:absolute; left:0; right:0; top:0; bottom:0; transform:translate(calc(var(--ex,0) * .06em), calc(var(--ey,0) * .05em)); transition:transform .18s ease-out; }
 .bot-eye { position:absolute; top:50%; width:.13em; height:.19em; margin-top:-.095em; border-radius:.07em; background:#82ecff; box-shadow:0 0 .09em #40d4ff; animation:botBlink 5s infinite; }
 .bot-eye:nth-child(1) { left:.11em; } .bot-eye:nth-child(2) { right:.11em; }
+.bot-eyes { bottom:auto; top:.13em; height:.42em; }
+.bot-mouth { position:absolute; left:50%; bottom:.13em; width:.23em; height:.055em; margin-left:-.115em; border-radius:0 0 .08em .08em; background:#82ecff; box-shadow:0 0 .07em #40d4ff; }
+.bot-robot.talking .bot-mouth { animation:botTalk .22s ease-in-out infinite alternate; }
+@keyframes botTalk { from { transform:scaleY(.7); } to { transform:scaleY(2.2); } }
 @keyframes botBlink { 0%,93%,100% { transform:scaleY(1); } 96% { transform:scaleY(.1); } }
 @keyframes botBeacon { 50% { opacity:.45; } }
 @keyframes botSpin { to { transform:rotate(360deg); } }
