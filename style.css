@@ -1768,6 +1768,7 @@ header .header-icons .icon-btn.nl-btn:focus-visible { outline:2px solid #4aa8ff;
 .notif-tag { font-size:10px; font-weight:850; letter-spacing:1.2px; text-transform:uppercase; color:var(--nc); background:var(--ncbg); padding:3px 8px; border-radius:20px; }
 .notif-time { font-size:11.5px; color:#7d8aa0; margin:0; }
 .notif-title { font-weight:800; font-size:15.5px; line-height:1.25; color:#fff; margin-bottom:4px; word-break:break-word; }
+.notif-read-btn { margin-top:10px; font-size:12px; padding:7px 12px; }
 .notif-msg { font-size:13.5px; color:#b3bfd1; line-height:1.5; white-space:pre-line; word-break:break-word; }
 .notif-empty { text-align:center; padding:64px 24px 40px; color:var(--text-muted); font-size:14px; line-height:1.55; }
 .notif-empty-ico { position:relative; width:92px; height:92px; margin:0 auto 20px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#4aa8ff;
