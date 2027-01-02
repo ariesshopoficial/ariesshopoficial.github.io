@@ -20,8 +20,7 @@ async function guard(){
  try{
   const {data:{user},error}=await supabase.auth.getUser();
   if(error) throw error;
-  if(!user){sessionStorage.removeItem(ADMIN_GATE);showApp(false);return;}
-  if(sessionStorage.getItem(ADMIN_GATE)!=='yes'){showApp(false);loginStatus('Inicia sesión desde esta página para acceder a la administración.');return;}
+  if(!user){showApp(false);return;}
   const {data:profile,error:profileError}=await supabase.from('profiles').select('id,email,display_name,role').eq('id',user.id).maybeSingle();
   if(profileError) throw profileError;
   if(profile?.role!=='admin'){sessionStorage.removeItem(ADMIN_GATE);await supabase.auth.signOut();showApp(false);loginStatus('Acceso denegado: esta cuenta no tiene permisos de administrador.');return;}
@@ -176,17 +175,18 @@ async function save(tableName,payload,id,action){
 }
 $('login-form').addEventListener('submit',async e=>{
  e.preventDefault();const b=$('login-submit');b.disabled=true;b.textContent='Verificando…';loginStatus('Comprobando credenciales y permisos…');
- try{const {error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});if(error)throw error;sessionStorage.setItem(ADMIN_GATE,'yes');await guard();}
+ try{const {error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});if(error)throw error;await guard();}
  catch(e){loginStatus(errText(e));}finally{b.disabled=false;b.textContent='Iniciar sesión';$('login-password').value='';}
 });
  $('google-login').addEventListener('click',async()=>{
   const button=$('google-login');button.disabled=true;button.textContent='Conectando con Google…';
   loginStatus('Abriendo Google para verificar tu cuenta administrativa…');
   try{
-   sessionStorage.setItem(ADMIN_GATE,'yes');
    const redirectTo=window.location.href.split(/[?#]/)[0];
-   const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo}});
+   const {data,error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo,skipBrowserRedirect:true}});
    if(error)throw error;
+   if(!data?.url)throw new Error('Google no devolvió la dirección de acceso.');
+   window.location.assign(data.url);
   }catch(error){
    sessionStorage.removeItem(ADMIN_GATE);
    loginStatus('No se pudo iniciar con Google: '+errText(error));
@@ -270,5 +270,5 @@ $('wallet-credit-form').addEventListener('submit',async e=>{
 });
 for(const id of ['orders-search','orders-filter','deposits-search','deposits-filter','payments-search','payments-filter','customers-search','wallets-search','games-search'])$(id).addEventListener('input',()=>{if(id.startsWith('orders'))renderOrders();else if(id.startsWith('deposits'))renderDeposits();else if(id.startsWith('payments'))renderPayments();else if(id.startsWith('customers'))renderCustomers();else if(id.startsWith('wallets'))renderWallets();else renderCatalog();});
 $('orders-filter').addEventListener('change',renderOrders);$('deposits-filter').addEventListener('change',renderDeposits);$('payments-filter').addEventListener('change',renderPayments);
-supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){sessionStorage.removeItem(ADMIN_GATE);adminUser=null;showApp(false);closeMenu();}});
+supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){adminUser=null;showApp(false);closeMenu();}});
 await guard();
