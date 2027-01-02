@@ -148,9 +148,6 @@ function renderWallets(){
  $('wallets-table').innerHTML=table(['Cliente','Identificador','Saldo','Moneda','Actualizado'],rows.map(w=>'<tr><td>'+esc(profileName(w.user_id))+'</td><td>'+esc(w.user_id)+'</td><td>'+money(w.balance,w.currency)+'</td><td>'+esc(w.currency)+'</td><td>'+date(w.updated_at)+'</td></tr>'));
  $('wallet-transactions-table').innerHTML=table(['Fecha','Cliente','Movimiento','Importe','Saldo resultante','Descripción'],cache.walletTransactions.map(t=>'<tr><td>'+date(t.created_at)+'</td><td>'+esc(profileName(t.user_id))+'</td><td>'+esc(t.type)+'</td><td>'+money(t.amount,'ARS')+'</td><td>'+money(t.balance_after,'ARS')+'</td><td>'+esc(t.description||'—')+'</td></tr>'));
 }
-function renderMethods(){
- $('methods-table').innerHTML=table(['Método','Código','Instrucciones','Estado','Acciones'],cache.methods.map(m=>'<tr><td>'+esc(m.name)+'</td><td>'+esc(m.code)+'</td><td>'+esc(m.instructions||'—')+'</td><td>'+pill(m.is_active?'completed':'cancelled')+'</td><td><div class="actions"><button class="btn ghost" data-edit-method="'+esc(m.id)+'">Editar</button><button class="btn ghost" data-toggle-method="'+esc(m.id)+'" data-active="'+m.is_active+'">'+(m.is_active?'Desactivar':'Activar')+'</button></div></td></tr>'));
-}
 function renderNotifications(){
  $('notifications-table').innerHTML=table(['Título','Mensaje','Tipo','Fecha'],cache.notifications.slice(0,40).map(n=>'<tr><td>'+esc(n.title)+'</td><td>'+esc(n.message)+'</td><td>'+pill(n.type)+'</td><td>'+date(n.created_at)+'</td></tr>'));
 }
