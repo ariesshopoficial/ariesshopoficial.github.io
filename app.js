@@ -167,6 +167,11 @@ async function openGame(id){
   const required=field.is_required?'required':'';
   if(field.field_type==='select'){
    const opts=Array.isArray(field.options)?field.options:[];
+   const isRegion=/region|regi[oó]n/i.test(String(field.code||'')+' '+String(field.label||''));
+   if(isRegion){
+    const optionHtml=opts.map(o=>{const value=typeof o==='object'?(o.value??o.label):o;const label=typeof o==='object'?(o.label??o.value):o;return '<option value="'+esc(value)+'">'+esc(label)+'</option>';}).join('');
+    return '<div class="input-group aries-dynamic-region" data-region-field-wrap="'+esc(field.code)+'"><span>'+esc(field.label)+'</span><input type="hidden" data-player-field="'+esc(field.code)+'" '+required+'><button type="button" class="region-select-trigger" data-region-open="'+esc(field.code)+'"><span class="aries-region-trigger-flag" aria-hidden="true">🌐</span><span class="aries-region-trigger-label" data-region-label="'+esc(field.code)+'">Selecciona una región</span><span class="aries-region-trigger-chevron" aria-hidden="true">⌄</span></button><select hidden aria-hidden="true" tabindex="-1" data-region-options="'+esc(field.code)+'"><option value="">Selecciona…</option>'+optionHtml+'</select></div>';
+   }
    return '<label class="input-group"><span>'+esc(field.label)+'</span><select class="input-field" data-player-field="'+esc(field.code)+'" '+required+'><option value="">Selecciona…</option>'+opts.map(o=>{const value=typeof o==='object'?(o.value??o.label):o;const label=typeof o==='object'?(o.label??o.value):o;return '<option value="'+esc(value)+'">'+esc(label)+'</option>';}).join('')+'</select></label>';
   }
   return '<label class="input-group"><span>'+esc(field.label)+'</span><input class="input-field" data-player-field="'+esc(field.code)+'" type="'+(field.field_type==='email'?'email':field.field_type==='number'?'text':'text')+'" placeholder="'+esc(field.placeholder||'')+'" '+required+' autocomplete="off"></label>';
@@ -267,8 +272,15 @@ async function loadOrders(){
  const now=new Date();$('orders-month').textContent=rows.filter(x=>{const d=new Date(x.created_at);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}).length;
  $('orders-list').innerHTML=rows.length?rows.map(o=>'<article class="card gx-panel"><b>Pedido #'+o.order_number+'</b><p>'+esc((o.order_items||[]).map(i=>i.game_name+' · '+i.package_name+' × '+i.quantity).join(', '))+'</p><p>'+new Date(o.created_at).toLocaleString('es-AR')+'</p><strong>'+money(o.total,o.currency)+'</strong><span class="info-note">Estado: '+esc(o.status==='pending'?'Pendiente':o.status==='processing'?'En proceso':o.status==='completed'?'Completado':o.status==='rejected'?'Rechazado':'Cancelado')+' · Pago: '+esc(o.payment_status==='paid'?'Pagado':o.payment_status==='pending'?'Pendiente':o.payment_status)+'</span><button type="button" class="secondary-action" data-order-detail="'+esc(o.id)+'">Ver detalle</button></article>').join(''):'<p class="info-note">Todavía no tienes pedidos.</p>';
 }
+function closeRegionSheet(){const layer=$('aries-dynamic-region-sheet');if(layer)layer.remove();document.body.classList.remove('aries-region-sheet-open');}
+function openRegionSheet(code){
+ const select=document.querySelector('[data-region-options="'+CSS.escape(code)+'"]');if(!select)return;closeRegionSheet();
+ const options=[...select.options].filter(o=>o.value),layer=document.createElement('div');layer.id='aries-dynamic-region-sheet';layer.className='aries-region-sheet-layer';
+ layer.innerHTML='<button type="button" class="aries-region-sheet-backdrop" data-region-close aria-label="Cerrar selector"></button><section class="aries-region-sheet" role="dialog" aria-modal="true" aria-label="Seleccionar región"><div class="aries-region-sheet-handle"></div><div class="aries-region-sheet-head"><div class="aries-region-sheet-emblem" aria-hidden="true">🌐</div><div class="aries-region-sheet-heading"><strong>Selecciona tu región</strong><span>Elige la región correspondiente a tu cuenta.</span></div></div><div class="aries-region-sheet-list">'+options.map(o=>'<button type="button" class="aries-region-option'+(o.value===select.value?' selected':'')+'" data-region-choice="'+esc(o.value)+'" data-region-code="'+esc(code)+'"><span class="aries-region-option-flag" aria-hidden="true">🌐</span><span class="aries-region-option-copy"><strong>'+esc(o.textContent)+'</strong></span><span class="aries-region-option-check" aria-hidden="true">'+(o.value===select.value?'✓':'')+'</span></button>').join('')+'</div></section>';
+ document.body.appendChild(layer);document.body.classList.add('aries-region-sheet-open');
+}
 function readPlayerData(){
- const data={};for(const field of activeFields){const input=document.querySelector('[data-player-field="'+CSS.escape(field.code)+'"]');const value=input?.value?.trim()||'';if(field.is_required&&!value){input?.focus();throw new Error('Completa el campo: '+field.label);}if(value)data[field.code]=value;}
+ const data={};for(const field of activeFields){const input=document.querySelector('[data-player-field="'+CSS.escape(field.code)+'"]');const value=input?.value?.trim()||'';if(field.is_required&&!value){if(/region|regi[oó]n/i.test(String(field.code||'')+' '+String(field.label||'')))document.querySelector('[data-region-open="'+CSS.escape(field.code)+'"]')?.focus();else input?.focus();throw new Error('Completa el campo: '+field.label);}if(value)data[field.code]=value;}
  return data;
 }
 function addPackage(id){
@@ -378,6 +390,7 @@ async function toggleNotification(id){
  renderNotifications();
 }
 document.addEventListener('keydown',async e=>{
+ if(e.key==='Escape'&&$('aries-dynamic-region-sheet')){closeRegionSheet();return;}
  const notificationCard=e.target.closest('[data-notification-open]');
  if(notificationCard&&(e.key==='Enter'||e.key===' ')){
   e.preventDefault();
@@ -385,6 +398,10 @@ document.addEventListener('keydown',async e=>{
  }
 });
 document.addEventListener('click',async e=>{
+ const regionOpen=e.target.closest('[data-region-open]');if(regionOpen){openRegionSheet(regionOpen.dataset.regionOpen);return;}
+ if(e.target.closest('[data-region-close]')){closeRegionSheet();return;}
+ const regionChoice=e.target.closest('[data-region-choice]');
+ if(regionChoice){const code=regionChoice.dataset.regionCode,select=document.querySelector('[data-region-options="'+CSS.escape(code)+'"]'),input=document.querySelector('[data-player-field="'+CSS.escape(code)+'"]');if(select&&input){select.value=regionChoice.dataset.regionChoice;input.value=select.value;const label=document.querySelector('[data-region-label="'+CSS.escape(code)+'"]');if(label)label.textContent=select.options[select.selectedIndex]?.textContent||'Selecciona una región';select.dispatchEvent(new Event('change',{bubbles:true}));}closeRegionSheet();return;}
  const notificationCard=e.target.closest('[data-notification-open]');
  if(notificationCard){
   await toggleNotification(notificationCard.dataset.notificationOpen);
