@@ -2132,7 +2132,10 @@ body.auth-open .bot { display:none !important; }
   background:radial-gradient(circle at 50% 35%, #12306a, #07101f 70%); box-shadow:0 0 18px rgba(0,123,255,.6); animation:axFloat 2.4s ease-in-out infinite; }
 .bot-ring { position:absolute; left:-5px; right:-5px; top:-5px; bottom:-5px; border-radius:50%; border:2px solid transparent; border-top-color:#48aaff; border-right-color:rgba(72,170,255,.35); animation:botSpin 5s linear infinite; pointer-events:none; }
 .bot-fab .bot-slot { position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-22px 0 0 -22px; }
-.bot-slot { display:inline-block; background:url("/img/f8ab831c0cdd1608e2aba38eb5b7642eeed649edb85121f1cf292ddc6df5bd6d.png") center / contain no-repeat; }
+.bot-slot { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; flex:none; background:none !important; }
+.bot-head-bar .bot-slot { width:56px; height:56px; }
+.bot-slot .bot-robot { font-size:44px; }
+.bot-head-bar .bot-slot .bot-robot { font-size:56px !important; }
 .bot-base { position:absolute; left:50%; bottom:-14px; width:46px; height:8px; margin-left:-23px; border-radius:50%; background:radial-gradient(ellipse, rgba(0,140,255,.6), transparent 70%); animation:botBase 2.4s ease-in-out infinite; pointer-events:none; }
 
 /* menú ¿Te ayudo? */
