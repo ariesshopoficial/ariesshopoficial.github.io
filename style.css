@@ -2144,7 +2144,7 @@ body.auth-open .bot { display:none !important; }
 .bot-menu button.muted { color:#7f8aa0; }
 .bot-ico { width:24px; height:24px; flex:none; color:#48aaff; background:currentColor; -webkit-mask:var(--i) center / contain no-repeat; mask:var(--i) center / contain no-repeat; }
 .muted .bot-ico { color:#7f8aa0; }
-.bot-ico-cap { --i:url("/img/ico-cap.svg"); } .bot-ico-steps { --i:url("/img/5efdb4629913c194752d660c8107270663300133f5e16bc05655968b1a51c3a9.png"); }
+.bot-ico-cap { --i:url("/img/ico-cap.svg"); } .bot-ico-steps { --i:url("/img/ico-steps.svg"); }
 .bot-ico-chat { --i:url("/img/ico-chat.svg"); } .bot-ico-eye { --i:url("/img/ico-eye.svg"); }
 .bot-menu-ico { display:inline-flex !important; align-items:center; justify-content:center; width:26px; height:26px; margin-right:10px; }
 .bot-menu-ico .bot-slot { display:block; width:26px; height:26px; }
