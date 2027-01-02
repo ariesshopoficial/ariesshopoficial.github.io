@@ -8,6 +8,50 @@ const input = document.getElementById('bot-input');
 const send = document.querySelector('.bot-send');
 if (root && fab && menu && chat && log && input && send) {
   let greeted = false;
+  let dragged = false;
+  let dragState = null;
+  function placeMenu() {
+    if (menu.hidden) return;
+    const anchor = fab.getBoundingClientRect();
+    const box = menu.getBoundingClientRect();
+    const pad = 12;
+    const left = Math.max(pad, Math.min(window.innerWidth - box.width - pad, anchor.left + anchor.width - box.width));
+    const above = anchor.top - box.height - 14;
+    const top = above >= pad ? above : Math.min(window.innerHeight - box.height - pad, anchor.bottom + 14);
+    menu.style.left = left + 'px';
+    menu.style.top = Math.max(pad, top) + 'px';
+  }
+  function clampRobot(left, top) {
+    const w = root.offsetWidth || 64, h = root.offsetHeight || 64, pad = 8;
+    return { left: Math.max(pad, Math.min(window.innerWidth - w - pad, left)),
+      top: Math.max(pad, Math.min(window.innerHeight - h - pad, top)) };
+  }
+  fab.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const rect = root.getBoundingClientRect();
+    dragState = { id:e.pointerId, x:e.clientX, y:e.clientY, left:rect.left, top:rect.top, moved:false };
+    try { fab.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  fab.addEventListener('pointermove', e => {
+    if (!dragState || dragState.id !== e.pointerId) return;
+    const dx=e.clientX-dragState.x, dy=e.clientY-dragState.y;
+    if (!dragState.moved && Math.hypot(dx,dy) < 7) return;
+    dragState.moved=true; dragged=true;
+    const p=clampRobot(dragState.left+dx,dragState.top+dy);
+    root.style.left=p.left+'px'; root.style.top=p.top+'px';
+    root.style.right='auto'; root.style.bottom='auto';
+    if (!menu.hidden) { menu.hidden=true; fab.setAttribute('aria-expanded','false'); }
+    e.preventDefault();
+  });
+  function endDrag(e) {
+    if (dragState && dragState.id === e.pointerId) {
+      if (dragState.moved) setTimeout(()=>{dragged=false;},80);
+      dragState=null;
+    }
+  }
+  fab.addEventListener('pointerup',endDrag);
+  fab.addEventListener('pointercancel',endDrag);
+  window.addEventListener('resize',()=>{ if(root.style.left) { const r=clampRobot(parseFloat(root.style.left)||8,parseFloat(root.style.top)||8); root.style.left=r.left+'px'; root.style.top=r.top+'px'; } if(!menu.hidden) placeMenu(); });
   const robot = '<span class="bot-robot" aria-hidden="true"><span class="bot-head"><span class="bot-ear l"></span><span class="bot-ear r"></span><span class="bot-screen"><span class="bot-eyes"><i class="bot-eye"></i><i class="bot-eye"></i></span><i class="bot-mouth"></i></span></span></span>';
   function openChat() {
     menu.hidden = true; chat.hidden = false; document.body.classList.add('bot-open');
@@ -63,9 +107,11 @@ if (root && fab && menu && chat && log && input && send) {
     setTimeout(() => { typing.remove(); addMessage('ai', reply); }, 450);
   }
   fab.addEventListener('click', () => {
+    if (dragged) return;
     if (!chat.hidden) { closeChat(); return; }
     menu.hidden = !menu.hidden;
     fab.setAttribute('aria-expanded', String(!menu.hidden));
+    if (!menu.hidden) requestAnimationFrame(placeMenu);
   });
   menu.addEventListener('click', e => {
     const button = e.target.closest('button'); if (!button) return;
