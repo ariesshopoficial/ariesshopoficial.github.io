@@ -40,7 +40,7 @@ function authDialog(){
  const d=document.createElement('dialog');d.id='aries-auth-dialog';d.className='aries-auth-dialog';
  d.innerHTML=`<section class="aries-auth-card" aria-labelledby="auth-title">
  <button type="button" class="auth-close" id="auth-close" aria-label="Cerrar">×</button>
- <div class="auth-brand"><img src="img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt="ARIES SHOP"></div>
+ <div class="auth-brand"><img src="/img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt="ARIES SHOP"></div>
  <div class="auth-heading"><h2 id="auth-title">Bienvenido de nuevo</h2><p id="auth-subtitle">Entra y recarga tus juegos favoritos</p></div>
  <form id="auth-form" novalidate>
  <label class="auth-field" id="auth-name-box" hidden><span>Nombre</span><input id="auth-name" type="text" autocomplete="name" placeholder="Tu nombre" maxlength="80"></label>
@@ -54,7 +54,7 @@ function authDialog(){
  <p class="auth-switch"><span id="auth-switch-note">¿No tienes cuenta?</span> <button type="button" id="auth-switch-action">Crear cuenta</button></p>
  <p class="auth-legal">Tu cuenta y tus datos están protegidos por ARIES SHOP.</p>
  <svg id="auth-fx" class="auth-fx" aria-hidden="true"></svg>
- <div id="auth-welcome" class="auth-welcome" hidden><img src="img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt=""><h2>¡Bienvenido!</h2><p>Tu sesión está lista.</p></div>
+ <div id="auth-welcome" class="auth-welcome" hidden><img src="/img/0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png" alt=""><h2>¡Bienvenido!</h2><p>Tu sesión está lista.</p></div>
  </section>`;
  document.body.append(d);
  $('auth-close').onclick=()=>{if(!window.__ariesRequireLogin)d.close();};
