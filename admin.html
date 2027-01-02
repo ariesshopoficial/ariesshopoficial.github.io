@@ -59,7 +59,8 @@
   <label class="field">Correo electrónico<input id="login-email" type="email" autocomplete="username" required placeholder="Correo del administrador"></label>
   <label class="field">Contraseña<input id="login-password" type="password" autocomplete="current-password" required placeholder="Contraseña"></label>
   <button class="btn" id="login-submit" type="submit" style="width:100%">Iniciar sesión</button>
-  <p class="status" id="login-status" role="status" aria-live="polite">Se comprobará tu sesión y el rol de administrador en Supabase.</p>
+  <button class="btn secondary" id="google-login" type="button" style="width:100%;margin-top:10px">Continuar con Google</button>
+  <p class="status" id="login-status role="status" aria-live="polite">Se comprobará tu sesión y el rol de administrador en Supabase.</p>
   <a class="back" href="./">Volver a ARIES SHOP</a>
  </form>
 </section>
@@ -154,13 +155,36 @@
   <section class="section" id="section-orders"><div class="toolbar"><input id="orders-search" placeholder="Buscar número de pedido o cliente"><select id="orders-filter"><option value="">Todos los estados</option><option>pending</option><option>processing</option><option>completed</option><option>rejected</option><option>cancelled</option></select></div><div class="panel"><div id="orders-table"></div></div></section>
   <section class="section" id="section-deposits"><div class="note">La aprobación de depósitos y la acreditación de saldo requieren una RPC transaccional segura. Esta sección permite revisar las solicitudes, pero no acreditará saldo ni marcará depósitos como aprobados hasta instalar esa función en Supabase.</div><div class="toolbar"><input id="deposits-search" placeholder="Buscar depósito o cliente"><select id="deposits-filter"><option value="">Todos los estados</option><option>pending</option><option>approved</option><option>rejected</option><option>cancelled</option></select></div><div class="panel"><div id="deposits-table"></div></div></section>
   <section class="section" id="section-customers"><div class="toolbar"><input id="customers-search" placeholder="Buscar nombre o correo"></div><div class="panel"><div id="customers-table"></div></div></section>
-  <section class="section" id="section-wallets"><div class="toolbar"><input id="wallets-search" placeholder="Buscar usuario por correo o ID"></div><div class="panel"><div id="wallets-table"></div></div><div class="note">El panel muestra saldos y movimientos. No se permiten ajustes manuales hasta disponer de una operación segura que registre simultáneamente el movimiento y el nuevo saldo.</div></section>
+  <section class="section" id="section-wallets">
+  <div class="panel"><h2>Acreditar créditos ARS</h2>
+   <p class="muted">Acreditación manual después de comprobar el pago recibido por WhatsApp. La operación registra el saldo y su movimiento mediante una función segura de Supabase.</p>
+   <form id="wallet-credit-form"><div class="form-grid">
+    <label class="field">Cliente<select id="credit-user" required><option value="">Seleccionar cliente</option></select></label>
+    <label class="field">Importe en ARS<input id="credit-amount" type="number" min="0.01" step="0.01" required placeholder="Ej. 1000"></label>
+    <label class="field wide">Descripción (opcional)<input id="credit-description" maxlength="180" placeholder="Compra de créditos ARS"></label>
+   </div><div class="actions"><button class="btn" id="wallet-credit-submit" type="submit">Acreditar ARS</button></div>
+   <p class="status" id="wallet-credit-status" role="status" aria-live="polite"></p></form>
+  </div>
+  <div class="toolbar"><input id="wallets-search" placeholder="Buscar usuario por correo o ID"></div>
+  <div class="panel"><h2>Saldos de clientes</h2><div id="wallets-table"></div></div>
+  <div class="panel"><h2>Historial de movimientos</h2><div id="wallet-transactions-table"></div></div>
+ </section>
   <section class="section" id="section-payments"><div class="toolbar"><input id="payments-search" placeholder="Buscar pago o cliente"><select id="payments-filter"><option value="">Todos los estados</option><option>pending</option><option>approved</option><option>rejected</option><option>refunded</option></select></div><div class="panel"><div id="payments-table"></div></div></section>
   <section class="section" id="section-methods"><div class="panel"><div class="panel-head"><h2 id="method-form-title">Nuevo método de pago</h2></div><form id="method-form"><input type="hidden" id="method-id"><div class="form-grid"><label class="field">Nombre<input id="method-name" required></label><label class="field">Código único<input id="method-code" required></label><label class="field wide">Instrucciones<textarea id="method-instructions" rows="3"></textarea></label></div><div class="actions"><button class="btn">Guardar método</button><button class="btn ghost" type="button" id="method-cancel">Limpiar</button></div></form></div><div class="panel"><div id="methods-table"></div></div></section>
   <section class="section" id="section-notifications"><div class="panel"><h2>Enviar notificación</h2><p class="muted">Se guardará en Supabase para que la tienda pueda mostrarla.</p><form id="notification-form"><div class="form-grid"><label class="field">Título<input id="notification-title" required></label><label class="field">Tipo<select id="notification-type"><option value="info">Información</option><option value="success">Éxito</option><option value="warning">Aviso</option><option value="error">Importante</option></select></label><label class="field wide">Mensaje<textarea id="notification-message" required rows="3"></textarea></label></div><button class="btn">Publicar notificación global</button></form></div><div class="panel"><h2>Notificaciones recientes</h2><div id="notifications-table"></div></div></section>
-  <section class="section" id="section-settings"><div class="panel"><h2>Configuración guardada</h2><p class="muted">Lectura directa de store_settings. No se muestran valores privados como si fueran públicos.</p><div id="settings-table"></div></div></section>
+  <section class="section" id="section-settings">
+  <div class="panel"><h2>WhatsApp del dueño</h2>
+   <p class="muted">Número que recibirá las solicitudes para comprar créditos ARS. Incluye el código del país y escribe solo dígitos.</p>
+   <form id="owner-whatsapp-form">
+    <label class="field">Número de WhatsApp<input id="owner-whatsapp" type="tel" inputmode="numeric" minlength="8" maxlength="15" placeholder="54911XXXXXXXX" required></label>
+    <button class="btn" id="owner-whatsapp-save" type="submit">Guardar WhatsApp</button>
+    <p class="status" id="owner-whatsapp-status" role="status" aria-live="polite"></p>
+   </form>
+  </div>
+  <div class="panel"><h2>Configuración guardada</h2><p class="muted">Lectura directa de store_settings.</p><div id="settings-table"></div></div>
+ </section>
   <section class="section" id="section-audit"><div class="panel"><h2>Registro de actividad administrativa</h2><div id="audit-table"></div></div></section>
  </main>
 </div>
-<script type="module" src="./admin/admin.js?v=aries-admin-catalog-20270101-2"></script>
+<script type="module" src="./admin/admin.js?v=aries-admin-wallet-google-20270102-2"></script>
 </body></html>
