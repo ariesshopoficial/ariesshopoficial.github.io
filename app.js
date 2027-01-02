@@ -183,22 +183,27 @@ supabase.auth.onAuthStateChange((event,session)=>{
   setTimeout(()=>{updateSession();const dlg=$('aries-auth-dialog');if(dlg?.open)dlg.close();},0);
  }
 });
-/* Cargar el catálogo en paralelo mientras se resuelve la sesión.
-   La capa inicial del CSS mantiene la tienda completamente cubierta hasta aquí. */
-/* Mostrar el formulario de acceso inmediatamente: no esperar a la red para pintar el login. */
-window.__ariesRequireLogin=true;
+/* Inicializar la autenticación antes de decidir si se muestra el login.
+   Así se evita que el formulario aparezca brevemente cuando ya existe una sesión
+   guardada o cuando Google está devolviendo al usuario a la tienda. */
+window.__ariesRequireLogin=false;
 authDialog();
 $('auth-close').hidden=true;
-if(!$('aries-auth-dialog').open)$('aries-auth-dialog').showModal();
 const productsLoading=loadGames().catch(error=>{console.error('Error cargando catálogo:',error);});
 let initialUser=null;
-try{initialUser=await updateSession();}
-catch(error){console.error('Error inicializando autenticación:',error);}
+try{
+ const {data,error}=await supabase.auth.getSession();
+ if(error)throw error;
+ if(data?.session?.user)initialUser=await updateSession();
+}catch(error){
+ console.error('Error inicializando autenticación:',error);
+}
 if(initialUser){
  window.__ariesRequireLogin=false;
  $('aries-auth-dialog')?.close();
-
 }else{
  window.__ariesRequireLogin=true;
+ const dlg=$('aries-auth-dialog');
+ if(dlg&&!dlg.open)dlg.showModal();
 }
 await productsLoading;
