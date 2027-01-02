@@ -115,7 +115,7 @@ async function loadGameFields(gameId){
 }
 function renderGameFields(){
  const box=$('game-fields-list');
- box.innerHTML=currentGameFields.length?currentGameFields.map(f=>'<div class="game-package-row"><div><b>'+esc(f.label)+'</b><small>'+esc(f.code)+' · '+esc(f.field_type)+' · '+(f.is_required?'Obligatorio':'Opcional')+' · '+(f.is_active?'Visible':'Oculto')+'</small></div><div class="actions"><button type="button" class="btn ghost" data-edit-game-field="'+esc(f.id)+'">Editar</button><button type="button" class="btn ghost" data-toggle-game-field="'+esc(f.id)+'" data-active="'+String(!!f.is_active)+'">'+(f.is_active?'Ocultar':'Mostrar')+'</button></div></div>').join(''):'<div class="empty">Este juego todavía no tiene campos configurados.</div>';
+ box.innerHTML=currentGameFields.length?currentGameFields.map(f=>'<div class="game-package-row"><div class="game-field-summary"><b>'+esc(f.label)+'</b><small>'+esc(f.code)+' · '+esc(f.field_type)+' · '+(f.is_required?'Obligatorio':'Opcional')+' · '+(f.is_active?'Visible':'Oculto')+'</small></div><div class="actions"><button type="button" class="btn ghost" data-edit-game-field="'+esc(f.id)+'">Editar</button><button type="button" class="btn ghost" data-toggle-game-field="'+esc(f.id)+'" data-active="'+String(!!f.is_active)+'">'+(f.is_active?'Ocultar':'Mostrar')+'</button><button type="button" class="btn danger" data-delete-game-field="'+esc(f.id)+'">Eliminar</button></div></div>').join(''):'<div class="empty">Este juego todavía no tiene campos configurados.</div>';
 }
 function resetGameFieldForm(){
  $('game-field-form').reset();$('game-field-id').value='';$('game-field-required').checked=true;$('game-field-sort').value=String(currentGameFields.length);$('game-field-options-wrap').hidden=true;$('game-field-form-title').textContent='Añadir campo';$('game-field-save').textContent='Añadir campo';
@@ -252,6 +252,29 @@ document.addEventListener('click',async e=>{
  const orderDetail=e.target.closest('[data-order-details]');if(orderDetail){openOrderDetails(orderDetail.dataset.orderDetails);return;}
  const go=e.target.closest('[data-go]');if(go){navigate(go.dataset.go);return;}
  const g=e.target.closest('[data-edit-game]');if(g){e.preventDefault();document.querySelectorAll('.game-menu[open]').forEach(x=>x.removeAttribute('open'));openGameModal(g.dataset.editGame);return;}
+ const fieldEdit=e.target.closest('[data-edit-game-field]');if(fieldEdit){
+  const field=currentGameFields.find(x=>x.id===fieldEdit.dataset.editGameField);if(!field)return;
+  $('game-field-id').value=field.id;$('game-field-label').value=field.label||'';$('game-field-code').value=field.code||'';$('game-field-type').value=field.field_type||'text';$('game-field-placeholder').value=field.placeholder||'';$('game-field-sort').value=String(field.sort_order??0);$('game-field-required').checked=!!field.is_required;$('game-field-options').value=Array.isArray(field.options)?field.options.join('\\n'):'';
+  $('game-field-options-wrap').hidden=field.field_type!=='select';$('game-field-form-title').textContent='Editar campo';$('game-field-save').textContent='Guardar cambios';$('game-field-form').scrollIntoView({behavior:'smooth',block:'center'});return;
+ }
+ const fieldToggle=e.target.closest('[data-toggle-game-field]');if(fieldToggle){
+  const field=currentGameFields.find(x=>x.id===fieldToggle.dataset.toggleGameField);if(!field)return;
+  fieldToggle.disabled=true;
+  const nextActive=!field.is_active;
+  const {error}=await supabase.from('game_fields').update({is_active:nextActive}).eq('id',field.id);
+  if(error){fieldToggle.disabled=false;status('No se pudo cambiar la visibilidad del campo: '+errText(error),true);return;}
+  field.is_active=nextActive;await audit('toggle_game_field','game_fields',field.id,{is_active:nextActive});renderGameFields();status(nextActive?'Campo visible en la tienda.':'Campo oculto en la tienda.');return;
+ }
+ const fieldDelete=e.target.closest('[data-delete-game-field]');if(fieldDelete){
+  const field=currentGameFields.find(x=>x.id===fieldDelete.dataset.deleteGameField);if(!field)return;
+  if(!window.confirm('¿Eliminar definitivamente el campo «'+field.label+'»? Esta acción no se puede deshacer.'))return;
+  fieldDelete.disabled=true;
+  const {error}=await supabase.from('game_fields').delete().eq('id',field.id);
+  if(error){fieldDelete.disabled=false;status('No se pudo eliminar el campo: '+errText(error),true);return;}
+  await audit('delete_game_field','game_fields',field.id,{game_id:field.game_id,label:field.label,code:field.code});
+  if($('game-field-id').value===field.id)resetGameFieldForm();
+  currentGameFields=currentGameFields.filter(x=>x.id!==field.id);renderGameFields();status('Campo eliminado correctamente.');return;
+ }
  const p=e.target.closest('[data-edit-modal-package]');if(p){const x=cache.packages.find(v=>v.id===p.dataset.editModalPackage);$('modal-package-id').value=x.id;$('modal-package-name').value=x.name;$('modal-package-price').value=x.price;$('modal-package-currency').value=x.currency||'ARS';$('modal-package-description').value=x.description||'';$('modal-package-title').textContent='Editar paquete';$('modal-package-form').scrollIntoView({behavior:'smooth',block:'center'});return;}
  const t=e.target.closest('[data-toggle-category],[data-toggle-game],[data-toggle-package]');if(t){
   const mapping=[['data-toggle-category','categories','toggleCategory'],['data-toggle-game','games','toggleGame'],['data-toggle-package','packages','togglePackage']];
@@ -296,6 +319,7 @@ $('game-field-form').addEventListener('submit',async e=>{
  catch(error){status('No se pudo guardar el campo: '+errText(error),true);}
  finally{btn.disabled=false;btn.textContent=$('game-field-id').value?'Guardar cambios':'Añadir campo';}
 });
+$('game-field-save').addEventListener('click',()=>{$('game-field-form').requestSubmit();});
 $('game-field-reset').addEventListener('click',resetGameFieldForm);
 $('modal-package-form').onsubmit=async e=>{e.preventDefault();const gameId=$('game-id').value;if(!gameId){status('Primero guarda el juego para añadir paquetes.',true);return;}const id=$('modal-package-id').value||null,payload={game_id:gameId,name:$('modal-package-name').value.trim(),price:Number($('modal-package-price').value),currency:$('modal-package-currency').value.trim().toUpperCase()||'ARS',description:$('modal-package-description').value.trim()||null};const {error}=id?await supabase.from('packages').update({...payload,updated_at:new Date().toISOString()}).eq('id',id):await supabase.from('packages').insert(payload);if(error){status('No se pudo guardar el paquete: '+errText(error),true);return;}await audit(id?'update_package':'create_package','packages',id,payload);$('modal-package-form').reset();$('modal-package-id').value='';$('modal-package-currency').value='ARS';$('modal-package-title').textContent='Añadir paquete';await refreshAll();renderGamePackages(gameId);};
 $('cancel-modal-package').onclick=()=>{$('modal-package-form').reset();$('modal-package-id').value='';$('modal-package-currency').value='ARS';$('modal-package-title').textContent='Añadir paquete';};
