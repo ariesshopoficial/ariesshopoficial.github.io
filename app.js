@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const money = (n, c='ARS') => new Intl.NumberFormat('es-AR',{style:'currency',currency:c}).format(Number(n||0));
 const toast = (msg, bad=false) => { const t=$('toast'); if(!t){alert(msg);return;} $('toast-message').textContent=msg; t.className='show '+(bad?'toast-error':'toast-success'); setTimeout(()=>t.className='',3200); };
 let games=[], activeGame=null, activePackages=[], activeFields=[], cartItem=null, walletBalance=0, currentUser=null;
+let customerOrders=[];
 
 function showView(name){
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
@@ -241,15 +242,26 @@ async function loadWalletHistory(){
  if(error){$('wallet-history-list').innerHTML='<p class="info-note">No se pudo cargar el historial.</p>';console.error(error);return;}
  $('wallet-history-list').innerHTML=data?.length?data.map(x=>'<div class="payment-data-row"><div class="payment-data-text"><b>'+esc(x.description||x.type)+'</b><small>'+new Date(x.created_at).toLocaleString('es-AR')+'</small></div><strong>'+money(x.amount,'ARS')+'</strong></div>').join(''):'<p class="info-note">Todavía no tienes movimientos.</p>';
 }
+function openCustomerOrderDetail(orderId){
+ const order=customerOrders.find(o=>o.id===orderId);if(!order)return;
+ const items=Array.isArray(order.order_items)?order.order_items:[];
+ const itemHtml=items.map(item=>{
+  const data=item.player_data&&typeof item.player_data==='object'?Object.entries(item.player_data).map(([k,v])=>'<div class="payment-data-row"><span>'+esc(k)+'</span><b>'+esc(typeof v==='string'?v:JSON.stringify(v))+'</b></div>').join(''):'';
+  return '<section class="card gx-panel"><b>'+esc(item.game_name)+' · '+esc(item.package_name)+'</b><p>Cantidad: '+esc(item.quantity)+' · Total: '+money(item.line_total,order.currency)+'</p>'+data+'</section>';
+ }).join('');
+ const dialog=$('aries-order-dialog');
+ $('aries-order-detail').innerHTML='<p class="info-note">Pedido #'+esc(order.order_number)+'</p><div class="payment-data-row"><span>Fecha</span><b>'+new Date(order.created_at).toLocaleString('es-AR')+'</b></div><div class="payment-data-row"><span>Estado</span><b>'+esc(order.status==='pending'?'Pendiente':order.status==='processing'?'En proceso':order.status==='completed'?'Completado':order.status==='rejected'?'Rechazado':'Cancelado')+'</b></div><div class="payment-data-row"><span>Pago</span><b>'+esc(order.payment_status==='paid'?'Pagado':order.payment_status==='pending'?'Pendiente':order.payment_status)+'</b></div><div class="payment-data-row"><span>Total</span><b>'+money(order.total,order.currency)+'</b></div><h4>Detalle de la compra</h4>'+itemHtml+(order.customer_note?'<p class="info-note">Nota: '+esc(order.customer_note)+'</p>':'')+(order.completed_at?'<p class="info-note">Completado: '+new Date(order.completed_at).toLocaleString('es-AR')+'</p>':'');
+ if(dialog&&!dialog.open)dialog.showModal();
+}
 async function loadOrders(){
  if(!currentUser){$('orders-list').innerHTML='<p class="info-note">Inicia sesión para ver tus pedidos.</p>';return;}
- const {data,error}=await supabase.from('orders').select('id,order_number,status,payment_status,total,currency,created_at,order_items(game_name,package_name,quantity)').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await supabase.from('orders').select('id,order_number,status,payment_status,total,currency,player_data,customer_note,completed_at,created_at,order_items(game_name,package_name,quantity,unit_price,line_total,player_data)').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
  if(error){$('orders-list').innerHTML='<p class="info-note">No se pudieron cargar tus pedidos.</p>';console.error(error);return;}
- const rows=data||[];
+ const rows=data||[];customerOrders=rows;
  $('orders-done').textContent=rows.filter(x=>x.status==='completed').length;
  $('orders-pending').textContent=rows.filter(x=>['pending','processing'].includes(x.status)).length;
  const now=new Date();$('orders-month').textContent=rows.filter(x=>{const d=new Date(x.created_at);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}).length;
- $('orders-list').innerHTML=rows.length?rows.map(o=>'<article class="card gx-panel"><b>Pedido #'+o.order_number+'</b><p>'+esc((o.order_items||[]).map(i=>i.game_name+' · '+i.package_name+' × '+i.quantity).join(', '))+'</p><p>'+new Date(o.created_at).toLocaleString('es-AR')+'</p><strong>'+money(o.total,o.currency)+'</strong><span class="info-note">Estado: '+esc(o.status)+' · Pago: '+esc(o.payment_status)+'</span></article>').join(''):'<p class="info-note">Todavía no tienes pedidos.</p>';
+ $('orders-list').innerHTML=rows.length?rows.map(o=>'<article class="card gx-panel"><b>Pedido #'+o.order_number+'</b><p>'+esc((o.order_items||[]).map(i=>i.game_name+' · '+i.package_name+' × '+i.quantity).join(', '))+'</p><p>'+new Date(o.created_at).toLocaleString('es-AR')+'</p><strong>'+money(o.total,o.currency)+'</strong><span class="info-note">Estado: '+esc(o.status==='pending'?'Pendiente':o.status==='processing'?'En proceso':o.status==='completed'?'Completado':o.status==='rejected'?'Rechazado':'Cancelado')+' · Pago: '+esc(o.payment_status==='paid'?'Pagado':o.payment_status==='pending'?'Pendiente':o.payment_status)+'</span><button type="button" class="secondary-action" data-order-detail="'+esc(o.id)+'">Ver detalle</button></article>').join(''):'<p class="info-note">Todavía no tienes pedidos.</p>';
 }
 function readPlayerData(){
  const data={};for(const field of activeFields){const input=document.querySelector('[data-player-field="'+CSS.escape(field.code)+'"]');const value=input?.value?.trim()||'';if(field.is_required&&!value){input?.focus();throw new Error('Completa el campo: '+field.label);}if(value)data[field.code]=value;}
@@ -289,7 +301,9 @@ async function payCart(){
  finally{button.disabled=!cartItem;button.textContent='Pagar con ARS';}
 }
 
+const orderDialog=$('aries-order-dialog');if(orderDialog){orderDialog.querySelector('.aries-dialog-head button')?.addEventListener('click',()=>orderDialog.close());orderDialog.addEventListener('click',e=>{if(e.target===orderDialog)orderDialog.close();});}
 document.addEventListener('click',async e=>{
+ const orderDetail=e.target.closest('[data-order-detail]');if(orderDetail){openCustomerOrderDetail(orderDetail.dataset.orderDetail);return;}
  const topup=e.target.closest('[data-aries-credit-topup]');
  if(topup){
   e.preventDefault();
