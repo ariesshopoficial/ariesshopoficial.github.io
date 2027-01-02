@@ -10,7 +10,7 @@ const table = (headers, rows) => rows.length ? '<div class="table-wrap"><table><
 const errText = e => e?.message || String(e || 'Error desconocido');
 const LOCAL_IMAGE_ASSETS=["0409e5c2c2131c94e9571821d831483e62a8d07eed6740800244117834dbf1ec.jpg","062888461403fe56550b10347b56a7bc2607c143035d4001bb0a660fc0902048.jpg","0f5824626e16212cfd4c0585e33bd5992217e85e462ee7ee0578b5945bfca726.png","127833f1b611587272edc311d37371cd4eebb7a252a0bf478d4e3252d997c003.jpg","1746b908a919b3febe597cc273faf884f95dbfe7e186e45ec984934a94f43902.jpg","1c1a0e5a0b83cc9679a7034dd21dc0b636fca25065de33fd98780a0c570f4df2.jpg","1d32c693813743de709c5d86477f64ca347cb33c8ee5b825de9848b1813eec39.jpg","1dd646b0eed2134fc5a6b40a6be6ff568913e018ec0fb2125d84c178ccb741d1.png","227cd60e18e5ffdb735df5c2bf2a593721763bc68f267949ebce6d08222d9413.jpg","2367d8a7b3c93cf3c552e975ec1c26375462c5c726f6346bad8035939325f46f.png","29e6d3d7037da9ef7c1e8253ddc5b31d904c1b91155afc40af92c66d1e51ed35.png","2cb8ab817592f92bed30e74a048e18fb0cf2013f8c5ea22d732c2cec2feefb72.png","45716565adbfb0ffecf4ab44aef853a43b7422090684f539f2b82a0ea2da5a1b.png","57af397b43542bf78093debc7eb8c38384ea85870bbd3418ec3c56285bba7cfc.png","5efdb4629913c194752d660c8107270663300133f5e16bc05655968b1a51c3a9.png","68bb05bb05a1eaf95d8a192a9f664ce55f9e0354c6404c9dd2f8af786ce767fc.jpg","7b23e2f776e44298d6a6ac17da86fcae9f0a338b01c8f8798519b4ff9ca52fec.jpg","85ad72a98a34406f642c1ce3785f1cf45d9281c470e83597630a0fbe2ef04259.jpg","86d65e20cd238887f40419bd793a69c367ecbd7e6ad86ff2e1c2f13cdebbcbf1.jpg","97be7ab48e6da29d73d039c2536f92d497d2df36261916f925be6cbdddd330f0.jpg","9ff6c3f73d90df7ab1ea7be41f68968b527aaeeb42a36f7ae0750bd18884a436.png","b1a51438ebd8ae77b609e0e4eb8cfdd749e9c56c587da6b7ca72b2ecc8d994d0.jpg","b205e991bf336084c579e9bde7442e0894bb4f6b3fb388c03f99f3da14e8f934.jpg","b69605dc75b77a9aee023f10696aa9785739616084c9bea6b66849b51da236f2.png","bb90e01fd6de6c4d9b55ee0eea9492b0012647d35b8a2c7bf01bad9ae3faea92.jpg","ca77a76af1f9bc388b664c48fc8d41e0d9a7e42a3cd46240f564c9d2c999e8eb.jpg","cdebc63ec4e0c3eea4e421f78f23139a8e32b534e75f332779ce4e24f5bb253e.png","cf3d37638aec0719147eca3871506ea2fec7b56d65b2c0f8b5bda6641e363422.jpg","cfca4c74609974842f6bbaa5ced9501aa1eb409478d4baa2d3285f2c6d1aa7bf.jpg","de8b34d841929481623e0e6ff9eb97701cde3fbd84c44a023b7106fbb91356be.png","e2fb4545913dc010616b4c1b488f4f332e34a2b0befb9ea6416840e314e9f610.jpg","e4efcc672c16709b43d4cf447b72aff9630e1843c6d5b25a8808602a99cb9a5b.png","f8ab831c0cdd1608e2aba38eb5b7642eeed649edb85121f1cf292ddc6df5bd6d.png","fc9a5d9c6f1fb8fee213d24ea8cab0304fd68f15bd76dd68612cbc6918af2e9a.png"];
 const ADMIN_GATE='aries-admin-entry';
-let adminUser=null, cache={categories:[],games:[],packages:[],orders:[],deposits:[],profiles:[],wallets:[],methods:[],notifications:[],settings:[],audit:[],payments:[]};
+let adminUser=null, cache={categories:[],games:[],packages:[],orders:[],deposits:[],profiles:[],wallets:[],walletTransactions:[],methods:[],notifications:[],settings:[],audit:[],payments:[]};
 let busy=false;
 function status(message, error=false){$('global-status').textContent=message||'';$('global-status').style.color=error?'#ff9baa':'#91a2ba';}
 function loginStatus(message){$('login-status').textContent=message;}
@@ -43,12 +43,13 @@ async function refreshAll(){
    safeQuery('pagos',supabase.from('payments').select('*').order('created_at',{ascending:false}).limit(200)),
    safeQuery('clientes',supabase.from('profiles').select('id,display_name,email,role,created_at').order('created_at',{ascending:false}).limit(500)),
    safeQuery('billeteras',supabase.from('wallet_accounts').select('*').order('updated_at',{ascending:false}).limit(500)),
+   safeQuery('movimientos de wallet',supabase.from('wallet_transactions').select('*').order('created_at',{ascending:false}).limit(200)),
    safeQuery('métodos de pago',supabase.from('payment_methods').select('*').order('sort_order').order('created_at',{ascending:false})),
    safeQuery('notificaciones',supabase.from('notifications').select('*').order('created_at',{ascending:false}).limit(100)),
    safeQuery('configuración',supabase.from('store_settings').select('key,value,is_public,updated_at').order('key')),
    safeQuery('actividad',supabase.from('admin_audit_logs').select('*').order('created_at',{ascending:false}).limit(100))
   ]);
-  [cache.categories,cache.games,cache.packages,cache.orders,cache.deposits,cache.payments,cache.profiles,cache.wallets,cache.methods,cache.notifications,cache.settings,cache.audit]=results;
+  [cache.categories,cache.games,cache.packages,cache.orders,cache.deposits,cache.payments,cache.profiles,cache.wallets,cache.walletTransactions,cache.methods,cache.notifications,cache.settings,cache.audit]=results;
   renderAll();status('Datos actualizados · '+new Date().toLocaleTimeString('es-AR'));
  }finally{busy=false;}
 }
@@ -57,7 +58,7 @@ function renderAll(){
  const sales=completed.reduce((sum,o)=>sum+Number(o.total||0),0);
  $('m-sales').textContent=money(sales,'ARS');$('m-pending').textContent=cache.orders.filter(o=>['pending','processing'].includes(o.status)).length;
  $('m-deposits').textContent=cache.deposits.filter(d=>d.status==='pending').length;$('m-customers').textContent=cache.profiles.filter(p=>p.role!=='admin').length;
- renderChart(completed);$('stats-sales').textContent=money(sales,'ARS');$('stats-orders').textContent=cache.orders.length;$('stats-customers').textContent=cache.profiles.filter(p=>p.role!=='admin').length;$('stats-deposits').textContent=cache.deposits.filter(d=>d.status==='pending').length;$('stats-chart').innerHTML=$('sales-chart').innerHTML;renderRecent();renderDashboardOrders();renderCatalog();renderOrders();renderDeposits();renderPayments();renderCustomers();renderWallets();renderMethods();renderNotifications();renderSettings();renderAudit();
+ renderChart(completed);$('stats-sales').textContent=money(sales,'ARS');$('stats-orders').textContent=cache.orders.length;$('stats-customers').textContent=cache.profiles.filter(p=>p.role!=='admin').length;$('stats-deposits').textContent=cache.deposits.filter(d=>d.status==='pending').length;$('stats-chart').innerHTML=$('sales-chart').innerHTML;renderRecent();renderDashboardOrders();renderCatalog();renderOrders();renderDeposits();renderPayments();renderCustomers();renderWallets();renderNotifications();renderSettings();renderAudit();
 }
 function renderChart(rows){
  const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('es-AR',{month:'short'}),total:0});}
@@ -141,8 +142,11 @@ function renderCustomers(){
  $('customers-table').innerHTML=table(['Cliente','Correo','Registro','Pedidos','Saldo','Rol'],rows.map(p=>'<tr><td>'+esc(p.display_name||'Sin nombre')+'</td><td>'+esc(p.email||'—')+'</td><td>'+date(p.created_at)+'</td><td>'+cache.orders.filter(o=>o.user_id===p.id).length+'</td><td>'+money(cache.wallets.find(w=>w.user_id===p.id)?.balance||0,'ARS')+'</td><td>'+pill(p.role)+'</td></tr>'));
 }
 function renderWallets(){
+ const select=$('credit-user');
+ if(select){const selected=select.value;select.innerHTML='<option value="">Seleccionar cliente</option>'+cache.profiles.filter(p=>p.role!=='admin').map(p=>'<option value="'+esc(p.id)+'">'+esc((p.display_name||p.email||'Cliente')+' · '+(p.email||String(p.id).slice(0,8)))+'</option>').join('');if(cache.profiles.some(p=>p.id===selected))select.value=selected;}
  const q=($('wallets-search').value||'').toLowerCase();const rows=cache.wallets.filter(w=>(profileName(w.user_id)+' '+w.user_id).toLowerCase().includes(q));
  $('wallets-table').innerHTML=table(['Cliente','Identificador','Saldo','Moneda','Actualizado'],rows.map(w=>'<tr><td>'+esc(profileName(w.user_id))+'</td><td>'+esc(w.user_id)+'</td><td>'+money(w.balance,w.currency)+'</td><td>'+esc(w.currency)+'</td><td>'+date(w.updated_at)+'</td></tr>'));
+ $('wallet-transactions-table').innerHTML=table(['Fecha','Cliente','Movimiento','Importe','Saldo resultante','Descripción'],cache.walletTransactions.map(t=>'<tr><td>'+date(t.created_at)+'</td><td>'+esc(profileName(t.user_id))+'</td><td>'+esc(t.type)+'</td><td>'+money(t.amount,'ARS')+'</td><td>'+money(t.balance_after,'ARS')+'</td><td>'+esc(t.description||'—')+'</td></tr>'));
 }
 function renderMethods(){
  $('methods-table').innerHTML=table(['Método','Código','Instrucciones','Estado','Acciones'],cache.methods.map(m=>'<tr><td>'+esc(m.name)+'</td><td>'+esc(m.code)+'</td><td>'+esc(m.instructions||'—')+'</td><td>'+pill(m.is_active?'completed':'cancelled')+'</td><td><div class="actions"><button class="btn ghost" data-edit-method="'+esc(m.id)+'">Editar</button><button class="btn ghost" data-toggle-method="'+esc(m.id)+'" data-active="'+m.is_active+'">'+(m.is_active?'Desactivar':'Activar')+'</button></div></td></tr>'));
@@ -156,7 +160,7 @@ function renderSettings(){
 function renderAudit(){
  $('audit-table').innerHTML=table(['Acción','Tabla','Registro','Fecha','Detalles'],cache.audit.map(a=>'<tr><td>'+esc(a.action)+'</td><td>'+esc(a.target_table||'—')+'</td><td>'+esc(a.target_id||'—')+'</td><td>'+date(a.created_at)+'</td><td>'+esc(JSON.stringify(a.details||{}))+'</td></tr>'));
 }
-const sectionLabels={dashboard:'Dashboard',catalog:'Juegos y productos',orders:'Pedidos',recharges:'Recargas',deposits:'Depósitos',customers:'Clientes',wallets:'Billeteras',payments:'Pagos',methods:'Métodos de pago',notifications:'Notificaciones',statistics:'Estadísticas',settings:'Configuración',audit:'Actividad',security:'Seguridad'};
+const sectionLabels={dashboard:'Dashboard',catalog:'Juegos y productos',orders:'Pedidos',recharges:'Recargas',deposits:'Depósitos',customers:'Clientes',wallets:'Billeteras',payments:'Pagos',methods:'Crédito ARS',notifications:'Notificaciones',statistics:'Estadísticas',settings:'Configuración',audit:'Actividad',security:'Seguridad'};
 function navigate(name){
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='section-'+name));
  const chosenTitle=window.__ariesNavTitle||sectionLabels[name];
@@ -186,9 +190,8 @@ document.addEventListener('click',async e=>{
  const go=e.target.closest('[data-go]');if(go){navigate(go.dataset.go);return;}
  const g=e.target.closest('[data-edit-game]');if(g){e.preventDefault();document.querySelectorAll('.game-menu[open]').forEach(x=>x.removeAttribute('open'));openGameModal(g.dataset.editGame);return;}
  const p=e.target.closest('[data-edit-modal-package]');if(p){const x=cache.packages.find(v=>v.id===p.dataset.editModalPackage);$('modal-package-id').value=x.id;$('modal-package-name').value=x.name;$('modal-package-price').value=x.price;$('modal-package-currency').value=x.currency||'ARS';$('modal-package-description').value=x.description||'';$('modal-package-title').textContent='Editar paquete';$('modal-package-form').scrollIntoView({behavior:'smooth',block:'center'});return;}
- const m=e.target.closest('[data-edit-method]');if(m){const x=cache.methods.find(v=>v.id===m.dataset.editMethod);$('method-id').value=x.id;$('method-name').value=x.name;$('method-code').value=x.code;$('method-instructions').value=x.instructions||'';navigate('payments');return;}
- const t=e.target.closest('[data-toggle-category],[data-toggle-game],[data-toggle-package],[data-toggle-method]');if(t){
-  const mapping=[['data-toggle-category','categories','toggleCategory'],['data-toggle-game','games','toggleGame'],['data-toggle-package','packages','togglePackage'],['data-toggle-method','payment_methods','toggleMethod']];
+ const t=e.target.closest('[data-toggle-category],[data-toggle-game],[data-toggle-package]');if(t){
+  const mapping=[['data-toggle-category','categories','toggleCategory'],['data-toggle-game','games','toggleGame'],['data-toggle-package','packages','togglePackage']];
   const match=mapping.find(([attr])=>t.hasAttribute(attr));const [key,tableName,dataKey]=match;const rowId=t.dataset[dataKey];const wasActive=t.dataset.active==='true';
   const {error}=await supabase.from(tableName).update({is_active:!wasActive}).eq('id',rowId);
   if(error){status('No se pudo cambiar el estado: '+errText(error),true);return;}await audit('toggle_status',tableName,rowId,{is_active:!wasActive});await refreshAll();if($('game-id').value)renderGamePackages($('game-id').value);
@@ -221,7 +224,21 @@ $('modal-package-form').onsubmit=async e=>{e.preventDefault();const gameId=$('ga
 $('cancel-modal-package').onclick=()=>{$('modal-package-form').reset();$('modal-package-id').value='';$('modal-package-currency').value='ARS';$('modal-package-title').textContent='Añadir paquete';};
 $('notification-form').onsubmit=async e=>{e.preventDefault();const payload={user_id:null,title:$('notification-title').value.trim(),message:$('notification-message').value.trim(),type:$('notification-type').value};const {error}=await supabase.from('notifications').insert(payload);if(error){status('No se pudo publicar: '+errText(error),true);return;}await audit('publish_global_notification','notifications',null,{title:payload.title,type:payload.type});e.target.reset();await refreshAll();};
 $('orders-table').addEventListener('change',async e=>{const s=e.target.closest('[data-order-status]');if(!s)return;const id=s.dataset.orderStatus,statusValue=s.value,patch={status:statusValue,updated_at:new Date().toISOString()};if(statusValue==='completed')patch.completed_at=new Date().toISOString();const {error}=await supabase.from('orders').update(patch).eq('id',id);if(error){status('No se pudo actualizar el pedido: '+errText(error),true);return;}await audit('update_order_status','orders',id,{status:statusValue});await refreshAll();});
-$('method-cancel').onclick=()=>{$('method-form').reset();$('method-id').value='';};
+$('wallet-credit-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const btn=$('wallet-credit-submit'),userId=$('credit-user').value,amount=Number($('credit-amount').value),description=$('credit-description').value.trim();
+ if(!userId||!Number.isFinite(amount)||amount<=0){$('wallet-credit-status').textContent='Selecciona un cliente e introduce un importe válido.';return;}
+ btn.disabled=true;btn.textContent='Acreditando…';$('wallet-credit-status').textContent='Registrando crédito ARS y movimiento…';
+ try{
+  const {data,error}=await supabase.rpc('admin_credit_wallet',{p_user_id:userId,p_amount:amount,p_description:description||null,p_idempotency_key:crypto.randomUUID()});
+  if(error)throw error;
+  if(!data?.success)throw new Error('Supabase no confirmó la acreditación.');
+  await audit('manual_wallet_credit','wallet_transactions',data.transaction_id,{user_id:userId,amount:data.amount,balance:data.balance,currency:'ARS'});
+  e.target.reset();await refreshAll();
+  $('wallet-credit-status').textContent=(data.duplicate?'La operación ya estaba registrada. ':'Crédito acreditado correctamente. ')+'Nuevo saldo: '+money(data.balance,'ARS');
+ }catch(err){$('wallet-credit-status').textContent='No se pudo acreditar: '+errText(err);status('Error al acreditar crédito ARS: '+errText(err),true);}
+ finally{btn.disabled=false;btn.textContent='Acreditar ARS';}
+});
 for(const id of ['orders-search','orders-filter','deposits-search','deposits-filter','payments-search','payments-filter','customers-search','wallets-search','games-search'])$(id).addEventListener('input',()=>{if(id.startsWith('orders'))renderOrders();else if(id.startsWith('deposits'))renderDeposits();else if(id.startsWith('payments'))renderPayments();else if(id.startsWith('customers'))renderCustomers();else if(id.startsWith('wallets'))renderWallets();else renderCatalog();});
 $('orders-filter').addEventListener('change',renderOrders);$('deposits-filter').addEventListener('change',renderDeposits);$('payments-filter').addEventListener('change',renderPayments);
 supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){sessionStorage.removeItem(ADMIN_GATE);adminUser=null;showApp(false);closeMenu();}});
