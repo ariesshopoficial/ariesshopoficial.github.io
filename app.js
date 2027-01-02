@@ -145,7 +145,7 @@ async function updateSession(){
  }
  if($('profile-username'))$('profile-username').textContent=user?(user.user_metadata?.full_name||user.email||'Mi cuenta'):'Inicia sesión';
  if($('profile-email')){$('profile-email').textContent=user?.email||'';$('profile-email').hidden=!user;}
- if(user){await loadWallet();}else{walletBalance=0;renderWalletBalance();}
+ if(user){await loadWallet();}else{walletBalance=NaN;walletStatus='signed-out';renderWalletBalance();}
  return user;
 }
 async function openGame(id){
