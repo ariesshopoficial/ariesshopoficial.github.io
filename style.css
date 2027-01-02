@@ -612,7 +612,7 @@
 .aries-icon-fallback { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 .logo-symbol.aries-icon-fallback {
     display: inline-block; width: 48px; height: 48px; flex: 0 0 48px;
-    background-image: url("img/f8ab831c0cdd1608e2aba38eb5b7642eeed649edb85121f1cf292ddc6df5bd6d.png");
+    background-image: url("/img/f8ab831c0cdd1608e2aba38eb5b7642eeed649edb85121f1cf292ddc6df5bd6d.png");
     background-repeat: no-repeat; background-position: center; background-size: contain;
     font-size: 0; color: transparent;
     filter: drop-shadow(0 0 6px rgba(0, 123, 255, .9)) drop-shadow(0 0 15px rgba(0, 123, 255, .6));
@@ -1663,9 +1663,9 @@ header .aries-header-search, header .notification-btn { color:#f8fbff !important
 .aries-promo-slide { position:relative; isolation:isolate; overflow:hidden; background:#04162e !important; }
 .aries-promo-slide::before { content:""; position:absolute; inset:0; z-index:-2; background-color:#04162e; background-size:cover; background-position:right center; background-repeat:no-repeat; }
 .aries-promo-slide::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(2,9,18,.94) 0%,rgba(2,9,18,.84) 42%,rgba(2,9,18,.3) 68%,rgba(2,9,18,0) 100%); }
-.aries-promo-slide:nth-child(1)::before { background-image:url("img/85ad72a98a34406f642c1ce3785f1cf45d9281c470e83597630a0fbe2ef04259.jpg"); }
-.aries-promo-slide:nth-child(2)::before { background-image:url("img/97be7ab48e6da29d73d039c2536f92d497d2df36261916f925be6cbdddd330f0.jpg"); }
-.aries-promo-slide:nth-child(3)::before { background-image:url("img/b1a51438ebd8ae77b609e0e4eb8cfdd749e9c56c587da6b7ca72b2ecc8d994d0.jpg"); }
+.aries-promo-slide:nth-child(1)::before { background-image:url("/img/85ad72a98a34406f642c1ce3785f1cf45d9281c470e83597630a0fbe2ef04259.jpg"); }
+.aries-promo-slide:nth-child(2)::before { background-image:url("/img/97be7ab48e6da29d73d039c2536f92d497d2df36261916f925be6cbdddd330f0.jpg"); }
+.aries-promo-slide:nth-child(3)::before { background-image:url("/img/b1a51438ebd8ae77b609e0e4eb8cfdd749e9c56c587da6b7ca72b2ecc8d994d0.jpg"); }
 .aries-promo-kicker,.aries-promo-slide h2,.aries-promo-slide p { position:relative; z-index:1; }
 .aries-promo-slide h2 { max-width:68%; font-size:clamp(17px,4.9vw,24px); }
 .aries-promo-slide p { max-width:62%; font-size:13px; }
@@ -1677,14 +1677,14 @@ header .aries-header-search, header .notification-btn { color:#f8fbff !important
    ========================================================= */
 @supports ((-webkit-mask-image:none) or (mask-image:none)) {
 :root {
-  --ico-home:url("img/e4efcc672c16709b43d4cf447b72aff9630e1843c6d5b25a8808602a99cb9a5b.png");
-  --ico-orders:url("img/45716565adbfb0ffecf4ab44aef853a43b7422090684f539f2b82a0ea2da5a1b.png");
-  --ico-wallet:url("img/57af397b43542bf78093debc7eb8c38384ea85870bbd3418ec3c56285bba7cfc.png");
-  --ico-user:url("img/2cb8ab817592f92bed30e74a048e18fb0cf2013f8c5ea22d732c2cec2feefb72.png");
-  --ico-bell:url("img/29e6d3d7037da9ef7c1e8253ddc5b31d904c1b91155afc40af92c66d1e51ed35.png");
-  --ico-tag:url("img/de8b34d841929481623e0e6ff9eb97701cde3fbd84c44a023b7106fbb91356be.png");
-  --ico-bolt:url("img/b69605dc75b77a9aee023f10696aa9785739616084c9bea6b66849b51da236f2.png");
-  --ico-info:url("img/2367d8a7b3c93cf3c552e975ec1c26375462c5c726f6346bad8035939325f46f.png");
+  --ico-home:url("/img/e4efcc672c16709b43d4cf447b72aff9630e1843c6d5b25a8808602a99cb9a5b.png");
+  --ico-orders:url("/img/45716565adbfb0ffecf4ab44aef853a43b7422090684f539f2b82a0ea2da5a1b.png");
+  --ico-wallet:url("/img/57af397b43542bf78093debc7eb8c38384ea85870bbd3418ec3c56285bba7cfc.png");
+  --ico-user:url("/img/2cb8ab817592f92bed30e74a048e18fb0cf2013f8c5ea22d732c2cec2feefb72.png");
+  --ico-bell:url("/img/29e6d3d7037da9ef7c1e8253ddc5b31d904c1b91155afc40af92c66d1e51ed35.png");
+  --ico-tag:url("/img/de8b34d841929481623e0e6ff9eb97701cde3fbd84c44a023b7106fbb91356be.png");
+  --ico-bolt:url("/img/b69605dc75b77a9aee023f10696aa9785739616084c9bea6b66849b51da236f2.png");
+  --ico-info:url("/img/2367d8a7b3c93cf3c552e975ec1c26375462c5c726f6346bad8035939325f46f.png");
 }
 .bottom-nav .nav-item > .nav-icon,
 .header-icons .notification-btn > .aries-bell-icon,
@@ -2143,8 +2143,8 @@ body.auth-open .bot { display:none !important; }
 .bot-menu button.muted { color:#7f8aa0; }
 .bot-ico { width:24px; height:24px; flex:none; color:#48aaff; background:currentColor; -webkit-mask:var(--i) center / contain no-repeat; mask:var(--i) center / contain no-repeat; }
 .muted .bot-ico { color:#7f8aa0; }
-.bot-ico-cap { --i:url("img/fc9a5d9c6f1fb8fee213d24ea8cab0304fd68f15bd76dd68612cbc6918af2e9a.png"); } .bot-ico-steps { --i:url("img/5efdb4629913c194752d660c8107270663300133f5e16bc05655968b1a51c3a9.png"); }
-.bot-ico-chat { --i:url("img/1dd646b0eed2134fc5a6b40a6be6ff568913e018ec0fb2125d84c178ccb741d1.png"); } .bot-ico-eye { --i:url("img/9ff6c3f73d90df7ab1ea7be41f68968b527aaeeb42a36f7ae0750bd18884a436.png"); }
+.bot-ico-cap { --i:url("/img/fc9a5d9c6f1fb8fee213d24ea8cab0304fd68f15bd76dd68612cbc6918af2e9a.png"); } .bot-ico-steps { --i:url("/img/5efdb4629913c194752d660c8107270663300133f5e16bc05655968b1a51c3a9.png"); }
+.bot-ico-chat { --i:url("/img/1dd646b0eed2134fc5a6b40a6be6ff568913e018ec0fb2125d84c178ccb741d1.png"); } .bot-ico-eye { --i:url("/img/9ff6c3f73d90df7ab1ea7be41f68968b527aaeeb42a36f7ae0750bd18884a436.png"); }
 .bot-menu-ico { display:inline-flex !important; align-items:center; justify-content:center; width:26px; height:26px; margin-right:10px; }
 .bot-menu-ico .bot-slot { display:block; width:26px; height:26px; }
 
@@ -2180,7 +2180,7 @@ body.bot-open { overflow:hidden; }
 .bot-form input { box-sizing:border-box; flex:1; min-width:0; height:50px; padding:0 18px; border-radius:999px; border:1px solid rgba(47,155,255,.45); background:#0b1322; color:#fff; font-size:16px; outline:none; }
 .bot-form input:focus { border-color:#48aaff; box-shadow:0 0 10px rgba(0,123,255,.5); }
 .bot-send { position:relative; width:50px; height:50px; flex:none; border-radius:50%; border:0; cursor:pointer; background:linear-gradient(120deg,#2a8cff,#0561e6); box-shadow:0 0 12px rgba(0,123,255,.5); }
-.bot-send::before { content:""; position:absolute; left:13px; right:13px; top:13px; bottom:13px; background:#fff; -webkit-mask:url("img/cdebc63ec4e0c3eea4e421f78f23139a8e32b534e75f332779ce4e24f5bb253e.png") center / contain no-repeat; mask:url("img/cdebc63ec4e0c3eea4e421f78f23139a8e32b534e75f332779ce4e24f5bb253e.png") center / contain no-repeat; }
+.bot-send::before { content:""; position:absolute; left:13px; right:13px; top:13px; bottom:13px; background:#fff; -webkit-mask:url("/img/cdebc63ec4e0c3eea4e421f78f23139a8e32b534e75f332779ce4e24f5bb253e.png") center / contain no-repeat; mask:url("/img/cdebc63ec4e0c3eea4e421f78f23139a8e32b534e75f332779ce4e24f5bb253e.png") center / contain no-repeat; }
 .ax-state.pending { color:#6fbcff; }
 @media (prefers-reduced-motion: reduce) { .bot-fab, .bot-ring, .bot-base, .bot-robot::after, .bot-eye, .bot-menu, .bot-sheet { animation:none !important; } .bot-eyes { transition:none; } }
 
@@ -3550,9 +3550,9 @@ body.auth-open .aries-footer{display:none}
 
 :root[data-theme="light"] .aries-chip{background:#fff;color:#152235}
 /* Banners nuevos (Masonry): coloca banner-precios.jpg, banner-entregas.jpg y banner-confianza.jpg en la carpeta img/ */
-.aries-promo-slide:nth-child(1)::before{background-image:url("img/banner-precios.jpg"),url("img/97be7ab48e6da29d73d039c2536f92d497d2df36261916f925be6cbdddd330f0.jpg")}
-.aries-promo-slide:nth-child(2)::before{background-image:url("img/banner-entregas.jpg"),url("img/85ad72a98a34406f642c1ce3785f1cf45d9281c470e83597630a0fbe2ef04259.jpg")}
-.aries-promo-slide:nth-child(3)::before{background-image:url("img/banner-confianza.jpg"),url("img/b1a51438ebd8ae77b609e0e4eb8cfdd749e9c56c587da6b7ca72b2ecc8d994d0.jpg")}
+.aries-promo-slide:nth-child(1)::before{background-image:url("/img/97be7ab48e6da29d73d039c2536f92d497d2df36261916f925be6cbdddd330f0.jpg")}
+.aries-promo-slide:nth-child(2)::before{background-image:url("/img/85ad72a98a34406f642c1ce3785f1cf45d9281c470e83597630a0fbe2ef04259.jpg")}
+.aries-promo-slide:nth-child(3)::before{background-image:url("/img/b1a51438ebd8ae77b609e0e4eb8cfdd749e9c56c587da6b7ca72b2ecc8d994d0.jpg")}
 
 /* Ajustes: sin filtros de categoría, sin ayudas bajo el ID, avisos con el diseño oscuro de la web */
 #aries-category-filters,.aries-category-filters{display:none!important}
