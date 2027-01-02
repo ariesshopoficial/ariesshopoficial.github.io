@@ -176,15 +176,20 @@ let walletStatus='loading';
 let ownerWhatsAppNumber='';
 async function loadOwnerWhatsAppNumber(){
  const buttons=document.querySelectorAll('[data-aries-credit-topup]');
- buttons.forEach(button=>button.disabled=true);
+ buttons.forEach(button=>{button.disabled=false;button.setAttribute('aria-busy','true');});
  try{
   const {data,error}=await supabase.from('store_settings').select('value').eq('key','owner_whatsapp').eq('is_public',true).maybeSingle();
   if(error)throw error;
   const raw=data?.value?.phone||'';
   const digits=String(raw).replace(/\D/g,'');
   ownerWhatsAppNumber=digits.length>=8&&digits.length<=15?digits:'';
- }catch(error){console.warn('No se pudo cargar el WhatsApp de ARIES SHOP:',error);ownerWhatsAppNumber='';}
- buttons.forEach(button=>button.disabled=!ownerWhatsAppNumber);
+ }catch(error){
+  console.warn('No se pudo cargar el WhatsApp de ARIES SHOP:',error);
+  ownerWhatsAppNumber='';
+ }finally{
+  buttons.forEach(button=>{button.disabled=false;button.removeAttribute('aria-busy');});
+ }
+ return Boolean(ownerWhatsAppNumber);
 }
 
 function renderWalletBalance(){
@@ -289,10 +294,11 @@ document.addEventListener('click',async e=>{
  if(topup){
   e.preventDefault();
   if(!currentUser){authDialog();$('aries-auth-dialog').showModal();toast('Inicia sesión para solicitar créditos ARS.',true);return;}
-  if(!ownerWhatsAppNumber){toast('El WhatsApp de ARIES SHOP todavía no está configurado.',true);return;}
+  if(!ownerWhatsAppNumber)await loadOwnerWhatsAppNumber();
+  if(!ownerWhatsAppNumber){toast('No se pudo leer el WhatsApp del administrador. Comprueba la conexión e inténtalo de nuevo.',true);return;}
   const message='Hola, quiero comprar créditos ARS para mi Wallet de ARIES SHOP. Mi cuenta es: '+(currentUser.email||'');
   const url='https://wa.me/'+ownerWhatsAppNumber+'?text='+encodeURIComponent(message);
-  window.open(url,'_blank','noopener,noreferrer');
+  window.location.assign(url);
   return;
  }
  const game=e.target.closest('[data-game]');if(game){openGame(game.dataset.game);return;}
