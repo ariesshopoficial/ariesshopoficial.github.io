@@ -5,6 +5,8 @@ const money = (n, c='ARS') => new Intl.NumberFormat('es-AR',{style:'currency',cu
 const toast = (msg, bad=false) => { const t=$('toast'); if(!t){alert(msg);return;} $('toast-message').textContent=msg; t.className='show '+(bad?'toast-error':'toast-success'); setTimeout(()=>t.className='',3200); };
 let games=[], activeGame=null, activePackages=[], activeFields=[], cartItem=null, walletBalance=0, currentUser=null;
 let customerOrders=[];
+let customerNotifications=[];
+let notificationReadIds=new Set();
 
 function showView(name){
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
@@ -147,6 +149,7 @@ async function updateSession(){
  if($('profile-username'))$('profile-username').textContent=user?(user.user_metadata?.full_name||user.email||'Mi cuenta'):'Inicia sesión';
  if($('profile-email')){$('profile-email').textContent=user?.email||'';$('profile-email').hidden=!user;}
  if(user){await loadWallet();}else{walletBalance=NaN;walletStatus='signed-out';renderWalletBalance();}
+ await refreshNotificationBadge();
  return user;
 }
 async function openGame(id){
@@ -301,8 +304,76 @@ async function payCart(){
  finally{button.disabled=!cartItem;button.textContent='Pagar con ARS';}
 }
 
+
+function updateNotificationBadge(count){
+ const dot=$('notif-dot');if(dot)dot.classList.toggle('show',Number(count)>0);
+}
+async function refreshNotificationBadge(){
+ if(!currentUser){updateNotificationBadge(0);return;}
+ try{
+  const {data:items,error}=await supabase.from('notifications').select('id').is('user_id',null).order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  const ids=(items||[]).map(x=>x.id);
+  if(!ids.length){updateNotificationBadge(0);return;}
+  const {data:reads,error:readError}=await supabase.from('notification_reads').select('notification_id').eq('user_id',currentUser.id).in('notification_id',ids);
+  if(readError)throw readError;
+  const readSet=new Set((reads||[]).map(x=>x.notification_id));
+  updateNotificationBadge(ids.filter(id=>!readSet.has(id)).length);
+ }catch(error){console.warn('No se pudo actualizar el indicador de notificaciones:',error);updateNotificationBadge(0);}
+}
+function renderNotifications(){
+ const list=$('notif-list');if(!list)return;
+ const unread=customerNotifications.filter(n=>!notificationReadIds.has(n.id)).length;
+ const count=$('notif-count');
+ if(count){count.textContent=unread?unread+' nuevas':(customerNotifications.length?customerNotifications.length+' avisos':'');count.classList.toggle('is-new',unread>0);}
+ if(!customerNotifications.length){
+  list.innerHTML='<div class="notif-empty"><div class="notif-empty-ico" aria-hidden="true">♧</div><h3>Todo al día</h3><p>Cuando ARIES SHOP publique novedades o avisos, aparecerán aquí.</p></div>';return;
+ }
+ const typeLabels={info:'Información',success:'Éxito',warning:'Aviso',error:'Importante'};
+ const typeClasses={info:'',success:'t-recarga',warning:'t-aviso',error:'t-aviso'};
+ list.innerHTML=customerNotifications.map(n=>{
+  const isRead=notificationReadIds.has(n.id),kind=typeClasses[n.type]||'',label=typeLabels[n.type]||'Información';
+  const when=n.created_at?new Date(n.created_at).toLocaleString('es-AR'):'';
+  return '<article class="notif-item '+kind+(isRead?'':' unread')+'"><div class="notif-icon '+kind+'" aria-hidden="true">✦</div><div class="notif-body"><div class="notif-meta"><span class="notif-tag">'+esc(label)+'</span><time class="notif-time">'+esc(when)+'</time></div><div class="notif-title">'+esc(n.title)+'</div><div class="notif-msg">'+esc(n.message)+'</div>'+(isRead?'<small class="info-note">Leída</small>':'<button type="button" class="secondary-action notif-read-btn" data-notification-read="'+esc(n.id)+'">Marcar como leída</button>')+'</div></article>';
+ }).join('');
+}
+async function loadNotifications(){
+ const list=$('notif-list');
+ if(!currentUser){if(list)list.innerHTML='<p class="info-note">Inicia sesión para consultar las notificaciones.</p>';updateNotificationBadge(0);return;}
+ if(list)list.innerHTML='<p class="info-note">Cargando notificaciones…</p>';
+ try{
+  const {data,error}=await supabase.from('notifications').select('id,title,message,type,created_at').is('user_id',null).order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  customerNotifications=data||[];
+  const ids=customerNotifications.map(n=>n.id);
+  if(ids.length){
+   const {data:reads,error:readError}=await supabase.from('notification_reads').select('notification_id').eq('user_id',currentUser.id).in('notification_id',ids);
+   if(readError)throw readError;
+   notificationReadIds=new Set((reads||[]).map(r=>r.notification_id));
+  }else notificationReadIds=new Set();
+  renderNotifications();updateNotificationBadge(customerNotifications.filter(n=>!notificationReadIds.has(n.id)).length);
+ }catch(error){console.error('No se pudieron cargar las notificaciones:',error);if(list)list.innerHTML='<p class="info-note">No se pudieron cargar las notificaciones. Inténtalo de nuevo.</p>';}
+}
+async function markNotificationRead(id,button){
+ if(!currentUser||notificationReadIds.has(id))return;
+ if(button){button.disabled=true;button.textContent='Guardando…';}
+ try{
+  const {error}=await supabase.from('notification_reads').insert({notification_id:id,user_id:currentUser.id});
+  if(error&&error.code!=='23505')throw error;
+  notificationReadIds.add(id);renderNotifications();
+  updateNotificationBadge(customerNotifications.filter(n=>!notificationReadIds.has(n.id)).length);
+ }catch(error){console.error('No se pudo marcar la notificación como leída:',error);if(button){button.disabled=false;button.textContent='Marcar como leída';}toast('No se pudo actualizar la notificación. Inténtalo de nuevo.',true);}
+}
+
 const orderDialog=$('aries-order-dialog');if(orderDialog){orderDialog.querySelector('.aries-dialog-head button')?.addEventListener('click',()=>orderDialog.close());orderDialog.addEventListener('click',e=>{if(e.target===orderDialog)orderDialog.close();});}
 document.addEventListener('click',async e=>{
+ const readNotification=e.target.closest('[data-notification-read]');
+ if(readNotification){await markNotificationRead(readNotification.dataset.notificationRead,readNotification);return;}
+ const bell=e.target.closest('.notification-btn');
+ if(bell){
+  if(!currentUser){authDialog();$('aries-auth-dialog').showModal();toast('Inicia sesión para consultar las notificaciones.',true);return;}
+  showView('notificaciones');await loadNotifications();return;
+ }
  const orderDetail=e.target.closest('[data-order-detail]');if(orderDetail){openCustomerOrderDetail(orderDetail.dataset.orderDetail);return;}
  const topup=e.target.closest('[data-aries-credit-topup]');
  if(topup){
@@ -347,7 +418,7 @@ $('login-button')?.addEventListener('click',()=>{authDialog();$('aries-auth-dial
 $('game-grid')?.addEventListener('click',()=>{});
 supabase.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_OUT'){
-  currentUser=null;walletBalance=NaN;walletStatus='signed-out';renderWalletBalance();
+  currentUser=null;walletBalance=NaN;walletStatus='signed-out';renderWalletBalance();customerNotifications=[];notificationReadIds=new Set();updateNotificationBadge(0);
   window.__ariesRequireLogin=true;
   setTimeout(()=>{updateSession();authDialog();$('auth-close').hidden=true;const dlg=$('aries-auth-dialog');if(dlg&&!dlg.open)dlg.showModal();},0);
  }else if(session?.user){
