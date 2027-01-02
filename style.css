@@ -1682,7 +1682,7 @@ header .aries-header-search, header .notification-btn { color:#f8fbff !important
   --ico-wallet:url("/img/57af397b43542bf78093debc7eb8c38384ea85870bbd3418ec3c56285bba7cfc.png");
   --ico-user:url("/img/2cb8ab817592f92bed30e74a048e18fb0cf2013f8c5ea22d732c2cec2feefb72.png");
   --ico-bell:url("/img/29e6d3d7037da9ef7c1e8253ddc5b31d904c1b91155afc40af92c66d1e51ed35.png");
-  --ico-tag:url("/img/de8b34d841929481f???");
+  --ico-tag:url("/img/de8b34d841929481623e0e6ff9eb97701cde3fbd84c44a023b7106fbb91356be.png");
   --ico-bolt:url("/img/b69605dc75b77a9aee023f10696aa9785739616084c9bea6b66849b51da236f2.png");
   --ico-info:url("/img/2367d8a7b3c93cf3c552e975ec1c26375462c5c726f6346bad8035939325f46f.png");
 }
@@ -4271,3 +4271,7 @@ dialog.aries-auth-dialog[open]::backdrop {
 }
 
 
+
+/* Ajustes persistentes para lupa y mando del contador */
+.search-bar > .aries-i-search { display:inline-block !important; width:23px !important; height:23px !important; flex:0 0 23px !important; position:relative !important; }
+.game-count-pad-svg { display:block !important; width:18px !important; height:14px !important; flex:0 0 18px !important; fill:currentColor !important; }
