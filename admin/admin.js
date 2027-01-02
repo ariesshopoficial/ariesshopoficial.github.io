@@ -146,7 +146,8 @@ function renderWallets(){
  if(select){const selected=select.value;select.innerHTML='<option value="">Seleccionar cliente</option>'+cache.profiles.filter(p=>p.role!=='admin').map(p=>'<option value="'+esc(p.id)+'">'+esc((p.display_name||p.email||'Cliente')+' · '+(p.email||String(p.id).slice(0,8)))+'</option>').join('');if(cache.profiles.some(p=>p.id===selected))select.value=selected;}
  const q=($('wallets-search').value||'').toLowerCase();const rows=cache.wallets.filter(w=>(profileName(w.user_id)+' '+w.user_id).toLowerCase().includes(q));
  $('wallets-table').innerHTML=table(['Cliente','Identificador','Saldo','Moneda','Actualizado'],rows.map(w=>'<tr><td>'+esc(profileName(w.user_id))+'</td><td>'+esc(w.user_id)+'</td><td>'+money(w.balance,w.currency)+'</td><td>'+esc(w.currency)+'</td><td>'+date(w.updated_at)+'</td></tr>'));
- $('wallet-transactions-table').innerHTML=table(['Fecha','Cliente','Movimiento','Importe','Saldo resultante','Descripción'],cache.walletTransactions.map(t=>'<tr><td>'+date(t.created_at)+'</td><td>'+esc(profileName(t.user_id))+'</td><td>'+esc(t.type)+'</td><td>'+money(t.amount,'ARS')+'</td><td>'+money(t.balance_after,'ARS')+'</td><td>'+esc(t.description||'—')+'</td></tr>'));
+ const transactionsBox=$('wallet-transactions-table');
+ if(transactionsBox)transactionsBox.innerHTML=table(['Fecha','Cliente','Movimiento','Importe','Saldo resultante','Descripción'],cache.walletTransactions.map(t=>'<tr><td>'+date(t.created_at)+'</td><td>'+esc(profileName(t.user_id))+'</td><td>'+esc(t.type)+'</td><td>'+money(t.amount,'ARS')+'</td><td>'+money(t.balance_after,'ARS')+'</td><td>'+esc(t.description||'—')+'</td></tr>'));
 }
 function renderNotifications(){
  $('notifications-table').innerHTML=table(['Título','Mensaje','Tipo','Fecha'],cache.notifications.slice(0,40).map(n=>'<tr><td>'+esc(n.title)+'</td><td>'+esc(n.message)+'</td><td>'+pill(n.type)+'</td><td>'+date(n.created_at)+'</td></tr>'));
@@ -178,6 +179,20 @@ $('login-form').addEventListener('submit',async e=>{
  try{const {error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});if(error)throw error;sessionStorage.setItem(ADMIN_GATE,'yes');await guard();}
  catch(e){loginStatus(errText(e));}finally{b.disabled=false;b.textContent='Iniciar sesión';$('login-password').value='';}
 });
+ $('google-login').addEventListener('click',async()=>{
+  const button=$('google-login');button.disabled=true;button.textContent='Conectando con Google…';
+  loginStatus('Abriendo Google para verificar tu cuenta administrativa…');
+  try{
+   sessionStorage.setItem(ADMIN_GATE,'yes');
+   const redirectTo=window.location.href.split(/[?#]/)[0];
+   const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo}});
+   if(error)throw error;
+  }catch(error){
+   sessionStorage.removeItem(ADMIN_GATE);
+   loginStatus('No se pudo iniciar con Google: '+errText(error));
+   button.disabled=false;button.textContent='Continuar con Google';
+  }
+ });
 $('logout').onclick=async()=>{sessionStorage.removeItem(ADMIN_GATE);await supabase.auth.signOut();adminUser=null;showApp(false);loginStatus('Sesión cerrada.');};
 $('refresh-all').onclick=refreshAll;
 function openMenu(){const side=document.querySelector('.side');side.classList.add('open');$('nav-backdrop').classList.add('show');$('menu-toggle').setAttribute('aria-expanded','true');}
