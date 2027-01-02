@@ -191,10 +191,26 @@
     <p class="status" id="owner-whatsapp-status" role="status" aria-live="polite"></p>
    </form>
   </div>
+  <div class="panel">
+   <div class="panel-head"><h2>Proveedor de recargas</h2><span class="pill amber">Configuración inicial</span></div>
+   <p class="muted">Conecta NEXTLEVEL para preparar las recargas automáticas. Las credenciales se guardan en el backend protegido de Supabase y nunca se muestran nuevamente.</p>
+   <div class="admin-row"><b>Proveedor seleccionado</b><span>NEXTLEVEL</span></div>
+   <div class="admin-row"><b>Automatización</b><span class="pill amber">Desactivada hasta completar las pruebas</span></div>
+   <form id="nextlevel-config-form">
+    <label class="field">Clave API de NEXTLEVEL<input id="nextlevel-api-key" type="password" autocomplete="new-password" minlength="8" maxlength="4096" placeholder="Pega aquí la clave API cuando la tengas"></label>
+    <label class="field">Secreto de firma del webhook<input id="nextlevel-webhook-secret" type="password" autocomplete="new-password" minlength="8" maxlength="4096" placeholder="Pega aquí el secreto del webhook cuando lo tengas"></label>
+    <div class="actions"><button class="btn" id="nextlevel-config-save" type="submit">Guardar credenciales</button><button class="btn ghost" id="nextlevel-config-refresh" type="button">Comprobar configuración</button></div>
+    <p class="status" id="nextlevel-config-status" role="status" aria-live="polite">Consultando configuración segura…</p>
+   </form>
+   <div class="note">No pegues estas credenciales en el chat. Cuando vuelvas a tener acceso a NEXTLEVEL, podremos configurar aquí la clave API y el secreto que genere su panel.</div>
+   <div class="admin-row"><b>Estado de la clave API</b><span id="nextlevel-api-state" class="pill">Consultando…</span></div>
+   <div class="admin-row"><b>Estado del secreto webhook</b><span id="nextlevel-webhook-state" class="pill">Consultando…</span></div>
+   <div class="admin-row"><b>URL de recepción webhook</b><span class="muted">Se mostrará cuando terminemos y despleguemos el receptor seguro.</span></div>
+  </div>
   <div class="panel"><h2>Configuración guardada</h2><p class="muted">Lectura directa de store_settings.</p><div id="settings-table"></div></div>
  </section>
   <section class="section" id="section-audit"><div class="panel"><h2>Registro de actividad administrativa</h2><div id="audit-table"></div></div></section>
  </main>
 </div>
-<script type="module" src="./admin/admin.js?v=aries-orders-detail-notes-20270102-2"></script>
+<script type="module" src="./admin/admin.js?v=aries-nextlevel-config-20270102-1"></script>
 </body></html>
