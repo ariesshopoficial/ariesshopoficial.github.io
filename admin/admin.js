@@ -27,6 +27,7 @@ async function guard(){
   adminUser={...user,...profile};showApp(true);
   $('admin-user').textContent='Conectado como '+(profile.display_name||profile.email||user.email||'Administrador');$('security-info').textContent='Administrador: '+(profile.email||user.email||'Cuenta validada')+' · Rol: admin · Autenticación: Supabase';
   await refreshAll();
+  await loadNextlevelConfigStatus();
  }catch(e){showApp(false);loginStatus('No se pudo validar el acceso: '+errText(e));}
 }
 async function safeQuery(name, query){const {data,error}=await query;if(error){status('No se pudo leer '+name+': '+errText(error),true);return [];}return data||[];}
@@ -166,6 +167,23 @@ function renderWallets(){
 function renderNotifications(){
  $('notifications-table').innerHTML=table(['Título','Mensaje','Tipo','Fecha'],cache.notifications.slice(0,40).map(n=>'<tr><td>'+esc(n.title)+'</td><td>'+esc(n.message)+'</td><td>'+pill(n.type)+'</td><td>'+date(n.created_at)+'</td></tr>'));
 }
+async function loadNextlevelConfigStatus(){
+ const statusBox=$('nextlevel-config-status');
+ if(!statusBox||!adminUser)return;
+ statusBox.textContent='Consultando estado seguro en Supabase…';
+ try{
+  const {data,error}=await supabase.functions.invoke('nextlevel-config',{body:{action:'status'}});
+  if(error)throw error;
+  $('nextlevel-api-state').textContent=data.api_key_configured?'Configurada':'Pendiente';
+  $('nextlevel-api-state').className='pill '+(data.api_key_configured?'green':'amber');
+  $('nextlevel-webhook-state').textContent=data.webhook_secret_configured?'Configurado':'Pendiente';
+  $('nextlevel-webhook-state').className='pill '+(data.webhook_secret_configured?'green':'amber');
+  statusBox.textContent=data.api_key_configured?'Credenciales consultadas. La conexión todavía no está activada.':'Aún no hay una clave API guardada. La integración permanece desactivada.';
+ }catch(error){
+  statusBox.textContent='No se pudo consultar la configuración: '+errText(error);
+  $('nextlevel-api-state').textContent='No disponible';$('nextlevel-webhook-state').textContent='No disponible';
+ }
+}
 function renderSettings(){
  const contact=cache.settings.find(s=>s.key==='owner_whatsapp');
  const phone=contact?.value?.phone||'';
@@ -267,6 +285,24 @@ $('owner-whatsapp-form').onsubmit=async e=>{
  }catch(error){$('owner-whatsapp-status').textContent='No se pudo guardar: '+errText(error);status('Error guardando WhatsApp: '+errText(error),true);}
  finally{button.disabled=false;button.textContent='Guardar WhatsApp';}
 };
+$('nextlevel-config-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const apiKey=$('nextlevel-api-key').value.trim(),webhookSecret=$('nextlevel-webhook-secret').value.trim();
+ if(!apiKey&&!webhookSecret){$('nextlevel-config-status').textContent='Introduce una clave API o un secreto de webhook.';return;}
+ const button=$('nextlevel-config-save');button.disabled=true;button.textContent='Guardando de forma segura…';
+ $('nextlevel-config-status').textContent='Enviando las credenciales al backend protegido de Supabase…';
+ try{
+  const {data,error}=await supabase.functions.invoke('nextlevel-config',{body:{action:'save',api_key:apiKey||undefined,webhook_secret:webhookSecret||undefined}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||'Supabase no confirmó el guardado.');
+  $('nextlevel-api-key').value='';$('nextlevel-webhook-secret').value='';
+  $('nextlevel-config-status').textContent='Credenciales guardadas en el almacén seguro de Supabase. No se mostrarán en pantalla.';
+  await loadNextlevelConfigStatus();
+  await audit('update_nextlevel_credentials','provider_settings','nextlevel',{api_key_updated:!!apiKey,webhook_secret_updated:!!webhookSecret});
+ }catch(error){$('nextlevel-config-status').textContent='No se pudo guardar: '+errText(error);}
+ finally{button.disabled=false;button.textContent='Guardar credenciales';}
+});
+$('nextlevel-config-refresh').addEventListener('click',loadNextlevelConfigStatus);
 $('notification-form').onsubmit=async e=>{e.preventDefault();const payload={user_id:null,title:$('notification-title').value.trim(),message:$('notification-message').value.trim(),type:$('notification-type').value};const {error}=await supabase.from('notifications').insert(payload);if(error){status('No se pudo publicar: '+errText(error),true);return;}await audit('publish_global_notification','notifications',null,{title:payload.title,type:payload.type});e.target.reset();await refreshAll();};
 $('close-order-modal').addEventListener('click',closeOrderDetails);$('cancel-order-modal').addEventListener('click',closeOrderDetails);$('order-modal').addEventListener('click',e=>{if(e.target===$('order-modal'))closeOrderDetails();});
 $('order-note-form').addEventListener('submit',async e=>{
