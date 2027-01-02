@@ -612,7 +612,7 @@
 .aries-icon-fallback { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 .logo-symbol.aries-icon-fallback {
     display: inline-block; width: 48px; height: 48px; flex: 0 0 48px;
-    background-image: url("/img/f8ab831c0cdd1608e2aba38eb5b7642eeed649edb85121f1cf292ddc6df5bd6d.png");
+    background-image: url("/img/aries-mark.svg");
     background-repeat: no-repeat; background-position: center; background-size: contain;
     font-size: 0; color: transparent;
     filter: drop-shadow(0 0 6px rgba(0, 123, 255, .9)) drop-shadow(0 0 15px rgba(0, 123, 255, .6));
@@ -1677,14 +1677,14 @@ header .aries-header-search, header .notification-btn { color:#f8fbff !important
    ========================================================= */
 @supports ((-webkit-mask-image:none) or (mask-image:none)) {
 :root {
-  --ico-home:url("/img/e4efcc672c16709b43d4cf447b72aff9630e1843c6d5b25a8808602a99cb9a5b.png");
-  --ico-orders:url("/img/45716565adbfb0ffecf4ab44aef853a43b7422090684f539f2b82a0ea2da5a1b.png");
-  --ico-wallet:url("/img/57af397b43542bf78093debc7eb8c38384ea85870bbd3418ec3c56285bba7cfc.png");
-  --ico-user:url("/img/2cb8ab817592f92bed30e74a048e18fb0cf2013f8c5ea22d732c2cec2feefb72.png");
-  --ico-bell:url("/img/29e6d3d7037da9ef7c1e8253ddc5b31d904c1b91155afc40af92c66d1e51ed35.png");
-  --ico-tag:url("/img/de8b34d841929481623e0e6ff9eb97701cde3fbd84c44a023b7106fbb91356be.png");
-  --ico-bolt:url("/img/b69605dc75b77a9aee023f10696aa9785739616084c9bea6b66849b51da236f2.png");
-  --ico-info:url("/img/2367d8a7b3c93cf3c552e975ec1c26375462c5c726f6346bad8035939325f46f.png");
+  --ico-home:url("/img/ico-home.svg");
+  --ico-orders:url("/img/ico-orders.svg");
+  --ico-wallet:url("/img/ico-wallet.svg");
+  --ico-user:url("/img/ico-user.svg");
+  --ico-bell:url("/img/ico-bell.svg");
+  --ico-tag:url("/img/ico-tag.svg");
+  --ico-bolt:url("/img/ico-bolt.svg");
+  --ico-info:url("/img/ico-info.svg");
 }
 .bottom-nav .nav-item > .nav-icon,
 .header-icons .notification-btn > .aries-bell-icon,
@@ -2132,7 +2132,7 @@ body.auth-open .bot { display:none !important; }
   background:radial-gradient(circle at 50% 35%, #12306a, #07101f 70%); box-shadow:0 0 18px rgba(0,123,255,.6); animation:axFloat 2.4s ease-in-out infinite; }
 .bot-ring { position:absolute; left:-5px; right:-5px; top:-5px; bottom:-5px; border-radius:50%; border:2px solid transparent; border-top-color:#48aaff; border-right-color:rgba(72,170,255,.35); animation:botSpin 5s linear infinite; pointer-events:none; }
 .bot-fab .bot-slot { position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-22px 0 0 -22px; }
-.bot-slot { display:inline-block; background:url("/img/f8ab831c0cdd1608e2aba38eb5b7642eeed649edb85121f1cf292ddc6df5bd6d.png") center / contain no-repeat; }
+.bot-slot { display:inline-block; background:url("/img/aries-mark.svg") center / contain no-repeat; }
 .bot-base { position:absolute; left:50%; bottom:-14px; width:46px; height:8px; margin-left:-23px; border-radius:50%; background:radial-gradient(ellipse, rgba(0,140,255,.6), transparent 70%); animation:botBase 2.4s ease-in-out infinite; pointer-events:none; }
 
 /* menú ¿Te ayudo? */
@@ -2144,8 +2144,8 @@ body.auth-open .bot { display:none !important; }
 .bot-menu button.muted { color:#7f8aa0; }
 .bot-ico { width:24px; height:24px; flex:none; color:#48aaff; background:currentColor; -webkit-mask:var(--i) center / contain no-repeat; mask:var(--i) center / contain no-repeat; }
 .muted .bot-ico { color:#7f8aa0; }
-.bot-ico-cap { --i:url("/img/fc9a5d9c6f1fb8fee213d24ea8cab0304fd68f15bd76dd68612cbc6918af2e9a.png"); } .bot-ico-steps { --i:url("/img/5efdb4629913c194752d660c8107270663300133f5e16bc05655968b1a51c3a9.png"); }
-.bot-ico-chat { --i:url("/img/1dd646b0eed2134fc5a6b40a6be6ff568913e018ec0fb2125d84c178ccb741d1.png"); } .bot-ico-eye { --i:url("/img/9ff6c3f73d90df7ab1ea7be41f68968b527aaeeb42a36f7ae0750bd18884a436.png"); }
+.bot-ico-cap { --i:url("/img/ico-cap.svg"); } .bot-ico-steps { --i:url("/img/5efdb4629913c194752d660c8107270663300133f5e16bc05655968b1a51c3a9.png"); }
+.bot-ico-chat { --i:url("/img/ico-chat.svg"); } .bot-ico-eye { --i:url("/img/ico-eye.svg"); }
 .bot-menu-ico { display:inline-flex !important; align-items:center; justify-content:center; width:26px; height:26px; margin-right:10px; }
 .bot-menu-ico .bot-slot { display:block; width:26px; height:26px; }
 
@@ -2181,7 +2181,7 @@ body.bot-open { overflow:hidden; }
 .bot-form input { box-sizing:border-box; flex:1; min-width:0; height:50px; padding:0 18px; border-radius:999px; border:1px solid rgba(47,155,255,.45); background:#0b1322; color:#fff; font-size:16px; outline:none; }
 .bot-form input:focus { border-color:#48aaff; box-shadow:0 0 10px rgba(0,123,255,.5); }
 .bot-send { position:relative; width:50px; height:50px; flex:none; border-radius:50%; border:0; cursor:pointer; background:linear-gradient(120deg,#2a8cff,#0561e6); box-shadow:0 0 12px rgba(0,123,255,.5); }
-.bot-send::before { content:""; position:absolute; left:13px; right:13px; top:13px; bottom:13px; background:#fff; -webkit-mask:url("/img/cdebc63ec4e0c3eea4e421f78f23139a8e32b534e75f332779ce4e24f5bb253e.png") center / contain no-repeat; mask:url("/img/cdebc63ec4e0c3eea4e421f78f23139a8e32b534e75f332779ce4e24f5bb253e.png") center / contain no-repeat; }
+.bot-send::before { content:""; position:absolute; left:13px; right:13px; top:13px; bottom:13px; background:#fff; -webkit-mask:url("/img/ico-send.svg") center / contain no-repeat; mask:url("/img/ico-send.svg") center / contain no-repeat; }
 .ax-state.pending { color:#6fbcff; }
 @media (prefers-reduced-motion: reduce) { .bot-fab, .bot-ring, .bot-base, .bot-robot::after, .bot-eye, .bot-menu, .bot-sheet { animation:none !important; } .bot-eyes { transition:none; } }
 
