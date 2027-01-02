@@ -152,6 +152,9 @@ function renderNotifications(){
  $('notifications-table').innerHTML=table(['Título','Mensaje','Tipo','Fecha'],cache.notifications.slice(0,40).map(n=>'<tr><td>'+esc(n.title)+'</td><td>'+esc(n.message)+'</td><td>'+pill(n.type)+'</td><td>'+date(n.created_at)+'</td></tr>'));
 }
 function renderSettings(){
+ const contact=cache.settings.find(s=>s.key==='owner_whatsapp');
+ const phone=contact?.value?.phone||'';
+ if($('owner-whatsapp')&&document.activeElement!==$('owner-whatsapp'))$('owner-whatsapp').value=phone;
  $('settings-table').innerHTML=table(['Clave','Valor','Visibilidad','Actualización'],cache.settings.map(s=>'<tr><td>'+esc(s.key)+'</td><td><code>'+esc(JSON.stringify(s.value))+'</code></td><td>'+pill(s.is_public?'completed':'pending')+'</td><td>'+date(s.updated_at)+'</td></tr>'));
 }
 function renderAudit(){
@@ -219,6 +222,20 @@ $('game-form').onsubmit=async e=>{e.preventDefault();const btn=$('save-game-btn'
  }catch(err){$('game-save-status').textContent=errText(err);status('No se pudo guardar el juego: '+errText(err),true);}finally{btn.disabled=false;btn.textContent=$('game-id').value?'Guardar cambios':'Guardar juego';}};
 $('modal-package-form').onsubmit=async e=>{e.preventDefault();const gameId=$('game-id').value;if(!gameId){status('Primero guarda el juego para añadir paquetes.',true);return;}const id=$('modal-package-id').value||null,payload={game_id:gameId,name:$('modal-package-name').value.trim(),price:Number($('modal-package-price').value),currency:$('modal-package-currency').value.trim().toUpperCase()||'ARS',description:$('modal-package-description').value.trim()||null};const {error}=id?await supabase.from('packages').update({...payload,updated_at:new Date().toISOString()}).eq('id',id):await supabase.from('packages').insert(payload);if(error){status('No se pudo guardar el paquete: '+errText(error),true);return;}await audit(id?'update_package':'create_package','packages',id,payload);$('modal-package-form').reset();$('modal-package-id').value='';$('modal-package-currency').value='ARS';$('modal-package-title').textContent='Añadir paquete';await refreshAll();renderGamePackages(gameId);};
 $('cancel-modal-package').onclick=()=>{$('modal-package-form').reset();$('modal-package-id').value='';$('modal-package-currency').value='ARS';$('modal-package-title').textContent='Añadir paquete';};
+$('owner-whatsapp-form').onsubmit=async e=>{
+ e.preventDefault();
+ const input=$('owner-whatsapp'),digits=input.value.replace(/\\D/g,'');
+ if(digits.length<8||digits.length>15){$('owner-whatsapp-status').textContent='Introduce el número con código de país, entre 8 y 15 dígitos. No uses +, espacios ni guiones.';return;}
+ const button=$('owner-whatsapp-save');button.disabled=true;button.textContent='Guardando…';
+ try{
+  const {error}=await supabase.from('store_settings').upsert({key:'owner_whatsapp',value:{phone:digits},is_public:true,updated_by:adminUser.id,updated_at:new Date().toISOString()},{onConflict:'key'});
+  if(error)throw error;
+  await audit('update_owner_whatsapp','store_settings','owner_whatsapp',{phone_last_four:digits.slice(-4)});
+  $('owner-whatsapp-status').textContent='WhatsApp del dueño guardado correctamente.';
+  await refreshAll();
+ }catch(error){$('owner-whatsapp-status').textContent='No se pudo guardar: '+errText(error);status('Error guardando WhatsApp: '+errText(error),true);}
+ finally{button.disabled=false;button.textContent='Guardar WhatsApp';}
+};
 $('notification-form').onsubmit=async e=>{e.preventDefault();const payload={user_id:null,title:$('notification-title').value.trim(),message:$('notification-message').value.trim(),type:$('notification-type').value};const {error}=await supabase.from('notifications').insert(payload);if(error){status('No se pudo publicar: '+errText(error),true);return;}await audit('publish_global_notification','notifications',null,{title:payload.title,type:payload.type});e.target.reset();await refreshAll();};
 $('orders-table').addEventListener('change',async e=>{const s=e.target.closest('[data-order-status]');if(!s)return;const id=s.dataset.orderStatus,statusValue=s.value,patch={status:statusValue,updated_at:new Date().toISOString()};if(statusValue==='completed')patch.completed_at=new Date().toISOString();const {error}=await supabase.from('orders').update(patch).eq('id',id);if(error){status('No se pudo actualizar el pedido: '+errText(error),true);return;}await audit('update_order_status','orders',id,{status:statusValue});await refreshAll();});
 $('wallet-credit-form').addEventListener('submit',async e=>{
