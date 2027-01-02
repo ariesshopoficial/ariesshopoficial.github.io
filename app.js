@@ -294,7 +294,7 @@ function addPackage(id){
   existing.quantity+=1;
  }else{
   if(cartItems.length>=20){toast('El carrito admite hasta 20 productos diferentes.',true);return;}
-  cartItems.push({package:p,game:activeGame,playerData,quantity:1});
+  cartItems.push({package:p,game:activeGame,playerData,fieldLabels:Object.fromEntries(activeFields.map(field=>[field.code,field.label])),quantity:1});
  }
  cartCheckoutIdempotencyKey=null;
  renderCart();showView('cart');toast('Paquete añadido al carrito.');
@@ -310,7 +310,7 @@ function renderCart(){
  }
  const total=cartItems.reduce((sum,item)=>sum+Number(item.package.price)*item.quantity,0);
  el.innerHTML=cartItems.map((item,index)=>{
-  const fields=Object.entries(item.playerData||{}).map(([key,value])=>'<small class="info-note">'+esc(key)+': '+esc(value)+'</small>').join('');
+  const fields=Object.entries(item.playerData||{}).map(([key,value])=>'<small class="info-note">'+esc(item.fieldLabels?.[key]||key)+': '+esc(value)+'</small>').join('');
   return '<article class="card gx-panel cart-line-item"><h3>'+esc(item.game.name)+'</h3><p>'+esc(item.package.name)+'</p><strong>'+money(item.package.price,'ARS')+' c/u</strong>'+fields+'<div class="cart-quantity-row"><button type="button" class="secondary-action" data-cart-qty="'+index+'" data-delta="-1" '+(cartCheckoutInProgress||item.quantity<=1?'disabled':'')+' aria-label="Disminuir cantidad">−</button><span>Cantidad: '+item.quantity+'</span><button type="button" class="secondary-action" data-cart-qty="'+index+'" data-delta="1" '+(cartCheckoutInProgress||item.quantity>=10?'disabled':'')+' aria-label="Aumentar cantidad">+</button><button type="button" class="secondary-action" data-cart-remove="'+index+'" '+(cartCheckoutInProgress?'disabled':'')+'>Eliminar</button></div><small class="info-note">Subtotal: '+money(Number(item.package.price)*item.quantity,'ARS')+'</small></article>';
  }).join('');
  $('cart-total-display').textContent=money(total,'ARS');
