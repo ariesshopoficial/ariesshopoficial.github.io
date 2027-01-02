@@ -290,7 +290,7 @@ $('game-field-form').addEventListener('submit',async e=>{
  if(!label||!code){status('Completa el nombre y el identificador del campo.',true);return;}
  const optionLines=$('game-field-options').value.split('\n').map(x=>x.trim()).filter(Boolean);
  if(fieldType==='select'&&!optionLines.length){status('Añade al menos una opción para la lista.',true);return;}
- const payload={game_id:gameId,label,code,field_type:fieldType,placeholder:$('game-field-placeholder').value.trim()||null,is_required:$('game-field-required').checked,options:fieldType==='select'?optionLines:[],sort_order:Math.max(0,Number($('game-field-sort').value)||0),is_active:true};
+ const payload={game_id:gameId,label,code,field_type:fieldType,placeholder:$('game-field-placeholder').value.trim()||null,is_required:$('game-field-required').checked,options:fieldType==='select'?optionLines:[],sort_order:Math.max(0,Number($('game-field-sort').value)||0),is_active:id?(currentGameFields.find(x=>x.id===id)?.is_active??true):true};
  const btn=$('game-field-save');btn.disabled=true;btn.textContent='Guardando…';
  try{const {data,error}=id?await supabase.from('game_fields').update(payload).eq('id',id).select('*').single():await supabase.from('game_fields').insert(payload).select('*').single();if(error)throw error;await audit(id?'update_game_field':'create_game_field','game_fields',data.id,{game_id:gameId,label,code,field_type:fieldType});resetGameFieldForm();await loadGameFields(gameId);status('Campo guardado correctamente.');}
  catch(error){status('No se pudo guardar el campo: '+errText(error),true);}
