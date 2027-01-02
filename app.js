@@ -172,19 +172,49 @@ async function openGame(id){
 }
 
 
+let walletStatus='loading';
 function renderWalletBalance(){
- const formatted=new Intl.NumberFormat('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(walletBalance);
- if($('wallet-balance-display'))$('wallet-balance-display').textContent=formatted;
- if($('wallet-currency'))$('wallet-currency').textContent='ARS';
- const badge=$('header-wallet-balance');if(badge){badge.classList.remove('is-loading');badge.setAttribute('aria-busy','false');const num=badge.querySelector('.wb-num');if(num)num.textContent=formatted;}
- if($('cart-wallet-balance'))$('cart-wallet-balance').textContent=money(walletBalance,'ARS');
- if($('profile-credits'))$('profile-credits').textContent=formatted;
+ const header=$('header-wallet-balance');
+ const amount=Number.isFinite(walletBalance)?new Intl.NumberFormat('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(walletBalance):'—';
+ const available=walletStatus==='ready';
+ const label=walletStatus==='signed-out'?'Inicia sesión':walletStatus==='error'?'No disponible':walletStatus==='missing'?'Sin billetera':walletStatus==='loading'?'Cargando…':amount;
+ if($('wallet-balance-display'))$('wallet-balance-display').textContent=available?amount:label;
+ if($('wallet-currency'))$('wallet-currency').textContent=available?'ARS':'';
+ if(header){
+  header.classList.toggle('is-loading',walletStatus==='loading');
+  header.setAttribute('aria-busy',walletStatus==='loading'?'true':'false');
+  const num=header.querySelector('.wb-num');if(num)num.textContent=available?amount:label;
+  const cur=header.querySelector('.wb-cur');if(cur)cur.textContent=available?'ARS':'';
+  const skel=header.querySelector('.wb-skel');if(skel)skel.hidden=walletStatus!=='loading';
+  header.setAttribute('aria-label',available?'Saldo disponible: '+amount+' ARS':'Wallet: '+label);
+ }
+ if($('cart-wallet-balance'))$('cart-wallet-balance').textContent=available?money(walletBalance,'ARS'):label;
+ if($('profile-credits'))$('profile-credits').textContent=available?amount:label;
 }
 async function loadWallet(){
- if(!currentUser)return;
- const {data,error}=await supabase.from('wallet_accounts').select('balance,currency').eq('user_id',currentUser.id).maybeSingle();
- if(error){console.error('No se pudo cargar la billetera:',error);return;}
- walletBalance=Number(data?.balance||0);renderWalletBalance();
+ if(!currentUser){
+  walletBalance=NaN;walletStatus='signed-out';renderWalletBalance();return null;
+ }
+ walletStatus='loading';renderWalletBalance();
+ try{
+  const request=supabase.from('wallet_accounts').select('balance,currency').eq('user_id',currentUser.id).maybeSingle();
+  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('La consulta de Wallet tardó demasiado.')),10000));
+  const {data,error}=await Promise.race([request,timeout]);
+  if(error)throw error;
+  if(!data){
+   walletBalance=NaN;walletStatus='missing';renderWalletBalance();
+   console.warn('El usuario no tiene una billetera registrada.');
+   return null;
+  }
+  walletBalance=Number(data.balance);
+  if(!Number.isFinite(walletBalance))throw new Error('El saldo recibido no es válido.');
+  walletStatus='ready';renderWalletBalance();
+  return data;
+ }catch(error){
+  walletBalance=NaN;walletStatus='error';renderWalletBalance();
+  console.error('No se pudo cargar la billetera:',error);
+  return null;
+ }
 }
 async function loadWalletHistory(){
  if(!currentUser){$('wallet-history-list').innerHTML='<p class="info-note">Inicia sesión para ver tus movimientos.</p>';return;}
@@ -273,7 +303,7 @@ $('login-button')?.addEventListener('click',()=>{authDialog();$('aries-auth-dial
 $('game-grid')?.addEventListener('click',()=>{});
 supabase.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_OUT'){
-  currentUser=null;walletBalance=0;renderWalletBalance();
+  currentUser=null;walletBalance=NaN;walletStatus='signed-out';renderWalletBalance();
   window.__ariesRequireLogin=true;
   setTimeout(()=>{updateSession();authDialog();$('auth-close').hidden=true;const dlg=$('aries-auth-dialog');if(dlg&&!dlg.open)dlg.showModal();},0);
  }else if(session?.user){
