@@ -336,7 +336,7 @@ function renderNotifications(){
   const isRead=notificationReadIds.has(n.id),isOpen=expandedNotificationIds.has(n.id);
   const kind=typeClasses[n.type]||'',label=typeLabels[n.type]||'Información';
   const when=n.created_at?new Date(n.created_at).toLocaleString('es-AR'):'';
-  return '<article class="notif-item notif-accordion '+kind+(isRead?'':' unread')+(isOpen?' expanded':'')+'"><button type="button" class="notif-summary" data-notification-open="'+esc(n.id)+'" aria-expanded="'+(isOpen?'true':'false')+'"><span class="notif-summary-title">'+esc(n.title)+'</span><span class="notif-chevron" aria-hidden="true">'+(isOpen?'−':'+')+'</span></button>'+(isOpen?'<div class="notif-details"><div class="notif-meta"><span class="notif-tag">'+esc(label)+'</span><time class="notif-time">'+esc(when)+'</time></div><div class="notif-msg">'+esc(n.message)+'</div>'+(isRead?'<small class="info-note">Leída</small>':'<small class="info-note">Nueva · Se marcará como leída al abrirla</small>')+'</div>':'')+'</article>';
+  return '<article class="notif-item notif-accordion '+kind+(isRead?'':' unread')+(isOpen?' expanded':'')+'" data-notification-open="'+esc(n.id)+'" role="button" tabindex="0" aria-expanded="'+(isOpen?'true':'false')+'" aria-label="'+(isOpen?'Ocultar':'Ver')+' notificación: '+esc(n.title)+'"><div class="notif-summary"><span class="notif-summary-title">'+esc(n.title)+'</span><span class="notif-chevron" aria-hidden="true">'+(isOpen?'−':'+')+'</span></div>'+(isOpen?'<div class="notif-details"><div class="notif-meta"><span class="notif-tag">'+esc(label)+'</span><time class="notif-time">'+esc(when)+'</time></div><div class="notif-msg">'+esc(n.message)+'</div>'+(isRead?'<small class="info-note">Leída</small>':'<small class="info-note">Nueva · Se marcará como leída al abrirla</small>')+'</div>':'')+'</article>';
  }).join('');
 }
 async function loadNotifications(){
@@ -368,15 +368,27 @@ async function markNotificationRead(id,button){
 }
 
 const orderDialog=$('aries-order-dialog');if(orderDialog){orderDialog.querySelector('.aries-dialog-head button')?.addEventListener('click',()=>orderDialog.close());orderDialog.addEventListener('click',e=>{if(e.target===orderDialog)orderDialog.close();});}
+async function toggleNotification(id){
+ if(!id)return;
+ if(expandedNotificationIds.has(id))expandedNotificationIds.delete(id);else{
+  expandedNotificationIds.add(id);
+  // Las notificaciones ya leídas también se pueden abrir y consultar normalmente.
+  if(!notificationReadIds.has(id))await markNotificationRead(id,null);
+ }
+ renderNotifications();
+}
+document.addEventListener('keydown',async e=>{
+ const notificationCard=e.target.closest('[data-notification-open]');
+ if(notificationCard&&(e.key==='Enter'||e.key===' ')){
+  e.preventDefault();
+  await toggleNotification(notificationCard.dataset.notificationOpen);
+ }
+});
 document.addEventListener('click',async e=>{
- const notificationSummary=e.target.closest('[data-notification-open]');
- if(notificationSummary){
-  const id=notificationSummary.dataset.notificationOpen;
-  if(expandedNotificationIds.has(id))expandedNotificationIds.delete(id);else{
-   expandedNotificationIds.add(id);
-   if(!notificationReadIds.has(id))await markNotificationRead(id,null);
-  }
-  renderNotifications();return;
+ const notificationCard=e.target.closest('[data-notification-open]');
+ if(notificationCard){
+  await toggleNotification(notificationCard.dataset.notificationOpen);
+  return;
  }
  const readNotification=e.target.closest('[data-notification-read]');
  if(readNotification){await markNotificationRead(readNotification.dataset.notificationRead,readNotification);return;}
