@@ -3,7 +3,7 @@ import { supabase } from './supabase-client.js';
 const $ = (id) => document.getElementById(id);
 const money = (n, c='ARS') => new Intl.NumberFormat('es-AR',{style:'currency',currency:c}).format(Number(n||0));
 const toast = (msg, bad=false) => { const t=$('toast'); if(!t){alert(msg);return;} $('toast-message').textContent=msg; t.className='show '+(bad?'toast-error':'toast-success'); setTimeout(()=>t.className='',3200); };
-let games=[], activeGame=null, activePackages=[], activeFields=[], cartItem=null, walletBalance=0, currentUser=null;
+let games=[], activeGame=null, activePackages=[], activeFields=[], cartItems=[], cartCheckoutIdempotencyKey=null, cartCheckoutInProgress=false, walletBalance=0, currentUser=null;
 let customerOrders=[];
 let customerNotifications=[];
 let notificationReadIds=new Set();
@@ -285,36 +285,71 @@ function readPlayerData(){
 }
 function addPackage(id){
  const p=activePackages.find(x=>x.id===id);if(!p)return;
+ if(cartCheckoutInProgress){toast('Espera a que termine la compra.',true);return;}
  if(!currentUser){authDialog();$('aries-auth-dialog').showModal();toast('Inicia sesión para continuar.',true);return;}
  let playerData;try{playerData=readPlayerData();}catch(err){toast(err.message,true);return;}
- if(cartItem&&cartItem.package.id!==p.id){toast('El carrito admite un paquete a la vez por ahora. Finaliza o elimina el actual.',true);return;}
- if(cartItem)cartItem.quantity=Math.min(10,cartItem.quantity+1);else cartItem={package:p,game:activeGame,playerData,quantity:1};
+ const existing=cartItems.find(item=>item.package.id===p.id&&JSON.stringify(item.playerData)===JSON.stringify(playerData));
+ if(existing){
+  if(existing.quantity>=10){toast('Puedes añadir hasta 10 unidades de este paquete por cuenta.',true);return;}
+  existing.quantity+=1;
+ }else{
+  if(cartItems.length>=20){toast('El carrito admite hasta 20 productos diferentes.',true);return;}
+  cartItems.push({package:p,game:activeGame,playerData,quantity:1});
+ }
+ cartCheckoutIdempotencyKey=null;
  renderCart();showView('cart');toast('Paquete añadido al carrito.');
 }
 function renderCart(){
  const el=$('cart-items');
- if(!cartItem){el.innerHTML='<p class="info-note">Tu carrito está vacío.</p>';$('cart-total-display').textContent=money(0);$('pay-button').disabled=true;$('cart-wallet-row').hidden=true;return;}
- const total=Number(cartItem.package.price)*cartItem.quantity;
- el.innerHTML='<article class="card gx-panel"><h3>'+esc(cartItem.game.name)+'</h3><p>'+esc(cartItem.package.name)+'</p><strong>'+money(cartItem.package.price,cartItem.package.currency)+'</strong><p>Cantidad: '+cartItem.quantity+'</p><button type="button" class="secondary-action" id="cart-remove">Eliminar</button></article>';
- $('cart-total-display').textContent=money(total,cartItem.package.currency);$('cart-wallet-row').hidden=false;$('pay-button').disabled=false;
+ if(!cartItems.length){
+  el.innerHTML='<p class="info-note">Tu carrito está vacío.</p>';
+  $('cart-total-display').textContent=money(0,'ARS');
+  $('pay-button').disabled=true;
+  $('cart-wallet-row').hidden=true;
+  return;
+ }
+ const total=cartItems.reduce((sum,item)=>sum+Number(item.package.price)*item.quantity,0);
+ el.innerHTML=cartItems.map((item,index)=>{
+  const fields=Object.entries(item.playerData||{}).map(([key,value])=>'<small class="info-note">'+esc(key)+': '+esc(value)+'</small>').join('');
+  return '<article class="card gx-panel cart-line-item"><h3>'+esc(item.game.name)+'</h3><p>'+esc(item.package.name)+'</p><strong>'+money(item.package.price,'ARS')+' c/u</strong>'+fields+'<div class="cart-quantity-row"><button type="button" class="secondary-action" data-cart-qty="'+index+'" data-delta="-1" '+(cartCheckoutInProgress||item.quantity<=1?'disabled':'')+' aria-label="Disminuir cantidad">−</button><span>Cantidad: '+item.quantity+'</span><button type="button" class="secondary-action" data-cart-qty="'+index+'" data-delta="1" '+(cartCheckoutInProgress||item.quantity>=10?'disabled':'')+' aria-label="Aumentar cantidad">+</button><button type="button" class="secondary-action" data-cart-remove="'+index+'" '+(cartCheckoutInProgress?'disabled':'')+'>Eliminar</button></div><small class="info-note">Subtotal: '+money(Number(item.package.price)*item.quantity,'ARS')+'</small></article>';
+ }).join('');
+ $('cart-total-display').textContent=money(total,'ARS');
+ $('cart-wallet-row').hidden=false;
+ $('cart-wallet-balance').textContent=walletStatus==='ready'?money(walletBalance,'ARS'):'Saldo no disponible';
+ $('pay-button').disabled=cartCheckoutInProgress;
 }
 async function payCart(){
- if(!cartItem)return;
+ if(!cartItems.length||cartCheckoutInProgress)return;
  if(!currentUser){authDialog();$('aries-auth-dialog').showModal();return;}
- const button=$('pay-button'),msg=$('pay-message');button.disabled=true;button.textContent='Procesando…';msg.hidden=true;
+ const button=$('pay-button'),msg=$('pay-message');
+ cartCheckoutInProgress=true;
+ button.disabled=true;button.textContent='Procesando…';msg.hidden=true;
+ renderCart();
+ cartCheckoutIdempotencyKey=cartCheckoutIdempotencyKey||crypto.randomUUID();
  try{
-  const {data,error}=await supabase.rpc('create_wallet_purchase',{
-   p_package_id:cartItem.package.id,p_quantity:cartItem.quantity,
-   p_player_data:cartItem.playerData,p_customer_note:null,
-   p_idempotency_key:crypto.randomUUID()
+  const {data,error}=await supabase.rpc('create_wallet_purchase_multi',{
+   p_items:cartItems.map(item=>({
+    package_id:item.package.id,
+    quantity:item.quantity,
+    player_data:item.playerData
+   })),
+   p_idempotency_key:cartCheckoutIdempotencyKey
   });
   if(error)throw error;
   if(!data?.success)throw new Error('No se pudo confirmar el pedido.');
-  cartItem=null;await loadWallet();renderCart();await loadOrders();await loadWalletHistory();
-  toast('Pedido #'+data.order_number+' creado correctamente.');
+  cartItems=[];cartCheckoutIdempotencyKey=null;
+  await loadWallet();await loadOrders();await loadWalletHistory();
+  toast('Pedido #'+data.order_number+' creado correctamente con '+(data.items_count||0)+' productos.');
   showView('ordenes');
- }catch(error){msg.textContent=error.message||'No se pudo completar la compra.';msg.hidden=false;toast(error.message||'No se pudo completar la compra.',true);await loadWallet();}
- finally{button.disabled=!cartItem;button.textContent='Pagar con ARS';}
+ }catch(error){
+  msg.textContent=error.message||'No se pudo completar la compra.';
+  msg.hidden=false;toast(error.message||'No se pudo completar la compra.',true);await loadWallet();
+ }finally{
+  cartCheckoutInProgress=false;
+  renderCart();
+  button.disabled=!cartItems.length;
+  button.textContent='Pagar con ARS';
+ }
 }
 
 
@@ -450,7 +485,21 @@ document.addEventListener('click',async e=>{
 });
 $('search-input')?.addEventListener('input',renderGames);
 $('pay-button')?.addEventListener('click',payCart);
-$('cart-items')?.addEventListener('click',e=>{if(e.target.id==='cart-remove'){cartItem=null;renderCart();}});
+$('cart-items')?.addEventListener('click',e=>{
+ const remove=e.target.closest('[data-cart-remove]');
+ if(remove&&!cartCheckoutInProgress){
+  cartItems.splice(Number(remove.dataset.cartRemove),1);
+  cartCheckoutIdempotencyKey=null;renderCart();return;
+ }
+ const quantity=e.target.closest('[data-cart-qty]');
+ if(quantity&&!cartCheckoutInProgress){
+  const item=cartItems[Number(quantity.dataset.cartQty)];
+  if(!item)return;
+  const next=item.quantity+Number(quantity.dataset.delta);
+  if(next<1||next>10)return;
+  item.quantity=next;cartCheckoutIdempotencyKey=null;renderCart();
+ }
+});
 $('tab-compras')?.addEventListener('click',()=>loadOrders());
 $('tab-depositos')?.addEventListener('click',async()=>{if(!currentUser){$('orders-list').innerHTML='<p class="info-note">Inicia sesión para ver tus depósitos.</p>';return;}const {data,error}=await supabase.from('deposit_requests').select('id,amount,status,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);$('orders-list').innerHTML=error?'<p class="info-note">No se pudieron cargar los depósitos.</p>':(data?.length?data.map(x=>'<article class="card gx-panel"><b>Depósito</b><strong>'+money(x.amount,'ARS')+'</strong><p>Estado: '+esc(x.status)+'</p><small>'+new Date(x.created_at).toLocaleString('es-AR')+'</small></article>').join(''):'<p class="info-note">Todavía no tienes depósitos.</p>');});
 $('login-button')?.addEventListener('click',()=>{authDialog();$('aries-auth-dialog').showModal();});
